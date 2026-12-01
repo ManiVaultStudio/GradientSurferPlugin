@@ -8,7 +8,6 @@
 #include<string>  
 #include <QFileDialog>
 #include <QPageLayout>
-#include <QWebEngineView>
 #include <chrono>
 #include <typeinfo>
 #include <QJsonDocument>
@@ -18,7 +17,6 @@
 #include <QSet>
 #include <QJsonValue>
 #include <Eigen/Dense>
-#include <QtConcurrent>
 #include <QColor>
 #include "util/StyledIcon.h"
 #include <QLabel>
@@ -29,11 +27,11 @@
 #include <QToolTip>
 #include <QElapsedTimer>
 #include <QDebug>
-#include <QFuture>
-#include <QFutureWatcher>
 #include <QVector>
 using namespace mv;
 using namespace mv::gui;
+using mv::plugin::AnalysisPlugin;
+using mv::util::StyledIcon;
 
 
 Computation::Computation(GradientSurferPlugin& GradientSurferPlugin, SettingsAction& SettingsAction)
@@ -369,7 +367,6 @@ void Computation::initializeState()
             findCommonGenes();
             datasetNamesCheck();
             _taskDisable = false;
-           //selectionModeAltToggleLogic(_settingsAction.getDataset2OptionsHolder().getScatterplotViewSelectionAction().getCurrentText());
             //_settingsAction.getCommonOptionsHolder().getShowAdvancedOptions().setChecked(false);
             //QApplication::processEvents();
             setStatusMessage("C", "Project opened", "");
@@ -1627,7 +1624,6 @@ void Computation::setupScatterplotHandlers()
             qWarning() << "No scatterplot view 2 selected";
             return;
         }
-        //selectionModeAltToggleLogic(_settingsAction.getDataset2OptionsHolder().getScatterplotViewSelectionAction().getCurrentText());
         auto scatterplotViewFactory = mv::plugins().getPluginFactory("Scatterplot View");
         if (scatterplotViewFactory) {
             for (auto plugin : mv::plugins().getPluginsByFactory(scatterplotViewFactory)) {
@@ -1712,6 +1708,12 @@ void Computation::clearTables()
 }
 
 
+bool Computation::hasValidPointDatasets() const
+{
+    return _settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()
+        && _settingsAction.getDataset2OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid();
+}
+
 void Computation::AutoCompute()
 {
     if (!_projectOpened) {
@@ -1728,14 +1730,8 @@ void Computation::AutoCompute()
         clearLinePlots();
         _settingsAction.getCommonOptionsHolder().getCurrentSelectionStorageAction().setString("");
         _numOfPointsInLine1 = 0;
-        //std::cout << "\n**********************************\n";
-        // Ensure normalized datasets are available
-        /*if (!_normalizedFullDataset1.isValid() || !_normalizedFullDataset2.isValid()) {
-            normalizeData();
-            setSelectionAndAutoCompute();
-            return;
-        }*/
-        if (!_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid() || !_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()) {
+
+        if (!hasValidPointDatasets()) {
             setStatusMessage("E", "No valid Point datasets", "");
             _settingsAction.getCommonOptionsHolder().getCurrentSelectionStorageAction().setString("");
             return;
@@ -2122,7 +2118,7 @@ void Computation::ManualCompute()
     _pcaDataset2Complete = false;
     _pcaDataset0Complete = false;
 
-    if (!_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid() || !_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()) {
+    if (!hasValidPointDatasets()) {
         setStatusMessage("E", "No valid Point datasets", "");
         setSelectionAndAutoCompute();
         _isManualComputeComputing = false;
@@ -2217,7 +2213,7 @@ bool Computation::validateAndRetrieveDatasets(mv::Dataset<Clusters>& fullCluster
     fullClusterDataset1 = mv::data().getDataset<Clusters>(_settingsAction.getDataset1OptionsHolder().getClusterDatasetAction().getCurrentDataset().getDatasetId());
     fullClusterDataset2 = mv::data().getDataset<Clusters>(_settingsAction.getDataset2OptionsHolder().getClusterDatasetAction().getCurrentDataset().getDatasetId());
 
-    if (!_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid() || !_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()) {
+    if (!hasValidPointDatasets()) {
         setStatusMessage("E", "No valid Point datasets", "");
 
         return false;
@@ -2520,7 +2516,7 @@ void Computation::processAfterPCAComplete()
     setStatusMessage("C", "PCA analysis completed", "#28a745");
     qDebug() << "PCA analysis completed successfully";
 
-    if (!_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid() || !_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()) {
+    if (!hasValidPointDatasets()) {
         setStatusMessage("E", "No valid Point datasets", "");
         return;
     }
@@ -2935,7 +2931,7 @@ void Computation::correlationAfterPCA()
     auto guard = qScopeGuard([&] { inProgress = false; });
     FunctionTimer timer(Q_FUNC_INFO);
     setStatusMessage("R", "Running correlation between genes and PC", "#28a745");
-    if (!_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid() || !_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()) {
+    if (!hasValidPointDatasets()) {
         setStatusMessage("E", "No valid Point datasets", "");
         return;
     }
@@ -3224,7 +3220,7 @@ bool Computation::setupAndTriggerPCA()
     auto guard = qScopeGuard([this]() { _isPCATriggerComputing = false; });
 
     FunctionTimer timer(Q_FUNC_INFO);
-    if (!_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid() || !_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()) {
+    if (!hasValidPointDatasets()) {
         setStatusMessage("E", "No valid Point datasets", "");
         return false;
     }
@@ -3607,201 +3603,7 @@ bool Computation::setupAndTriggerPCA()
 
     return true;
 }
-/*
-void Computation::normalizeData()
-{
-    if (!_projectOpened)
-        return;
 
-    constexpr int CHUNK_SIZE = 10000; // Tune as needed for memory constraints
-
-    if (!_normalizedFullDataset1.isValid()) {
-        _normalizedFullDataset1 = mv::data().createDataset("Points", "Normalized Full Dataset 1");
-        _normalizedFullDataset1->setGroupIndex(555);
-        mv::events().notifyDatasetAdded(_normalizedFullDataset1);
-    }
-    if (!_normalizedFullDataset2.isValid()) {
-        _normalizedFullDataset2 = mv::data().createDataset("Points", "Normalized Full Dataset 2");
-        _normalizedFullDataset2->setGroupIndex(556);
-        mv::events().notifyDatasetAdded(_normalizedFullDataset2);
-    }
-
-    if (!_normalizedFullDataset1.isValid() || !_normalizedFullDataset2.isValid()) {
-        setStatusMessage("E", "No valid datasets for normalization", "");
-        return;
-    }
-
-    FunctionTimer timer(Q_FUNC_INFO);
-    setStatusMessage("R", "Normalizing data", "#28a745");
-
-    auto fullPointDataset1 = mv::data().getDataset<Points>(_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().getDatasetId());
-    auto fullPointDataset2 = mv::data().getDataset<Points>(_settingsAction.getDataset2OptionsHolder().getPointDatasetAction().getCurrentDataset().getDatasetId());
-
-    if (!fullPointDataset1.isValid() || !fullPointDataset2.isValid()) {
-        setStatusMessage("E", "Invalid point datasets for normalization", "");
-        return;
-    }
-
-    const int numPoints1 = fullPointDataset1->getNumPoints();
-    const int numDims1 = fullPointDataset1->getNumDimensions();
-    const int numPoints2 = fullPointDataset2->getNumPoints();
-    const int numDims2 = fullPointDataset2->getNumDimensions();
-
-    std::vector<int> columns1(numDims1);
-    std::vector<int> columns2(numDims2);
-    std::iota(columns1.begin(), columns1.end(), 0);
-    std::iota(columns2.begin(), columns2.end(), 0);
-
-    QString normTypeStr = _settingsAction.getCommonOptionsHolder().getNormalizationTypeAction().getCurrentText();
-    NormalizationType normType = normalizationTypeFromString(normTypeStr);
-
-    bool combined = _settingsAction.getCommonOptionsHolder().getNormalizeCombinedDatasetsAction().isChecked();
-
-    float globalMin = std::numeric_limits<float>::infinity();
-    float globalMax = -std::numeric_limits<float>::infinity();
-
-    // First pass: find global min/max if combined normalization
-    if (combined) {
-        for (int offset = 0; offset < numPoints1; offset += CHUNK_SIZE) {
-            int chunkSize = std::min(CHUNK_SIZE, numPoints1 - offset);
-            std::vector<float> chunk(chunkSize * numDims1);
-            std::vector<int> rowIndices(chunkSize);
-            std::iota(rowIndices.begin(), rowIndices.end(), offset);
-            fullPointDataset1->populateDataForDimensions(chunk, columns1, rowIndices);
-            auto [minIt, maxIt] = std::minmax_element(chunk.begin(), chunk.end());
-            if (minIt != chunk.end() && maxIt != chunk.end()) {
-                globalMin = std::min(globalMin, *minIt);
-                globalMax = std::max(globalMax, *maxIt);
-            }
-        }
-        for (int offset = 0; offset < numPoints2; offset += CHUNK_SIZE) {
-            int chunkSize = std::min(CHUNK_SIZE, numPoints2 - offset);
-            std::vector<float> chunk(chunkSize * numDims2);
-            std::vector<int> rowIndices(chunkSize);
-            std::iota(rowIndices.begin(), rowIndices.end(), offset);
-            fullPointDataset2->populateDataForDimensions(chunk, columns2, rowIndices);
-            auto [minIt, maxIt] = std::minmax_element(chunk.begin(), chunk.end());
-            if (minIt != chunk.end() && maxIt != chunk.end()) {
-                globalMin = std::min(globalMin, *minIt);
-                globalMax = std::max(globalMax, *maxIt);
-            }
-        }
-    }
-
-    // Second pass: normalize and write out in chunks (parallelized)
-    std::vector<float> normalized1(numPoints1 * numDims1, 0.0f);
-    std::vector<float> normalized2(numPoints2 * numDims2, 0.0f);
-
-    // Helper struct for chunk info
-    struct ChunkTask {
-        int offset;
-        int chunkSize;
-        int numDims;
-        std::vector<int> columns;
-        mv::Dataset<Points> dataset;
-        float globalMin;
-        float globalMax;
-        bool combined;
-        NormalizationType normType;
-        float* outPtr;
-    };
-
-    auto processChunk = [](ChunkTask& task) {
-        std::vector<float> chunk(task.chunkSize * task.numDims);
-        std::vector<int> rowIndices(task.chunkSize);
-        std::iota(rowIndices.begin(), rowIndices.end(), task.offset);
-        task.dataset->populateDataForDimensions(chunk, task.columns, rowIndices);
-
-        if (task.combined) {
-            for (auto& v : chunk) {
-                v = (task.globalMax > task.globalMin) ? (v - task.globalMin) / (task.globalMax - task.globalMin) : 0.0f;
-            }
-        }
-        else {
-            normalizeVector(chunk, task.normType);
-        }
-        std::copy(chunk.begin(), chunk.end(), task.outPtr + task.offset * task.numDims);
-        };
-
-    // Prepare chunk tasks for dataset 1
-    QList<ChunkTask> tasks1;
-    for (int offset = 0; offset < numPoints1; offset += CHUNK_SIZE) {
-        int chunkSize = std::min(CHUNK_SIZE, numPoints1 - offset);
-        tasks1.append(ChunkTask{ offset, chunkSize, numDims1, columns1, fullPointDataset1, globalMin, globalMax, combined, normType, normalized1.data() });
-    }
-    // Prepare chunk tasks for dataset 2
-    QList<ChunkTask> tasks2;
-    for (int offset = 0; offset < numPoints2; offset += CHUNK_SIZE) {
-        int chunkSize = std::min(CHUNK_SIZE, numPoints2 - offset);
-        tasks2.append(ChunkTask{ offset, chunkSize, numDims2, columns2, fullPointDataset2, globalMin, globalMax, combined, normType, normalized2.data() });
-    }
-
-    // Run normalization in parallel
-    QtConcurrent::blockingMap(tasks1, processChunk);
-    QtConcurrent::blockingMap(tasks2, processChunk);
-
-    // Compute min/max for UI
-    float minValue = *std::min_element(normalized1.begin(), normalized1.end());
-    float maxValue = *std::max_element(normalized1.begin(), normalized1.end());
-    if (!normalized2.empty()) {
-        minValue = std::min(minValue, *std::min_element(normalized2.begin(), normalized2.end()));
-        maxValue = std::max(maxValue, *std::max_element(normalized2.begin(), normalized2.end()));
-    }
-
-    _normalizedFullDataset1->setData(normalized1.data(), numPoints1, numDims1);
-
-    _normalizedFullDataset1->setDimensionNames(fullPointDataset1->getDimensionNames());
-
-    mv::events().notifyDatasetDataChanged(_normalizedFullDataset1);
-
-    _normalizedFullDataset2->setData(normalized2.data(), numPoints2, numDims2);
-
-    _normalizedFullDataset2->setDimensionNames(fullPointDataset2->getDimensionNames());
-
-    mv::events().notifyDatasetDataChanged(_normalizedFullDataset2);
-
-    auto& scatterplotRangeUpper1 = _settingsAction.getDataset1OptionsHolder().getScatterplotUpperColoringRangeAction();
-    auto& scatterplotRangeLower1 = _settingsAction.getDataset1OptionsHolder().getScatterplotLowerColoringRangeAction();
-    auto& scatterplotRangeUpper2 = _settingsAction.getDataset2OptionsHolder().getScatterplotUpperColoringRangeAction();
-    auto& scatterplotRangeLower2 = _settingsAction.getDataset2OptionsHolder().getScatterplotLowerColoringRangeAction();
-
-    auto& lineplotRangeUpper1 = _settingsAction.getDataset1OptionsHolder().getLineplotUpperColoringRangeAction();
-    auto& lineplotRangeLower1 = _settingsAction.getDataset1OptionsHolder().getLineplotLowerColoringRangeAction();
-
-    scatterplotRangeUpper1.setMaximum(maxValue);
-    scatterplotRangeUpper1.setMinimum(minValue);
-    scatterplotRangeLower1.setMaximum(maxValue);
-    scatterplotRangeLower1.setMinimum(minValue);
-
-    scatterplotRangeUpper2.setMaximum(maxValue);
-    scatterplotRangeUpper2.setMinimum(minValue);
-    scatterplotRangeLower2.setMaximum(maxValue);
-    scatterplotRangeLower2.setMinimum(minValue);
-
-    lineplotRangeUpper1.setMaximum(maxValue);
-    lineplotRangeUpper1.setMinimum(minValue);
-    lineplotRangeLower1.setMaximum(maxValue);
-    lineplotRangeLower1.setMinimum(minValue);
-
-    int maxRankLimit = std::min(
-        _normalizedFullDataset2->getNumDimensions(),
-        _normalizedFullDataset1->getNumDimensions()
-    );
-    int minRankLimit = 0;
-
-    auto& topNRowsAction = _settingsAction.getCommonOptionsHolder().getTopNRowsAction();
-    auto& bottomNRowsAction = _settingsAction.getCommonOptionsHolder().getBottomNRowsAction();
-
-    topNRowsAction.setMaximum(maxRankLimit);
-    bottomNRowsAction.setMaximum(maxRankLimit);
-    topNRowsAction.setMinimum(minRankLimit);
-    bottomNRowsAction.setMinimum(minRankLimit);
-
-    topNRowsAction.setValue(std::min(10, maxRankLimit));
-    bottomNRowsAction.setValue(std::min(minRankLimit, maxRankLimit));
-    setStatusMessage("C", "Data normalization completed", "#28a745");
-}
-*/
 
 
 void Computation::setSelectionAndAutoCompute()
@@ -3869,55 +3671,6 @@ void Computation::disableOptions()
     _optionsDisabled = true;
 }
 
-/*void Computation::selectionModeAltToggleLogic(QString scatterplotName)
-{
-    //QString scatterplotName = _settingsAction.getDataset2OptionsHolder().getScatterplotViewSelectionAction().getCurrentText();
-    if (_pixelSelectionStartedConnection != QMetaObject::Connection{}) {
-        disconnect(_pixelSelectionStartedConnection);
-    }
-    if (scatterplotName.isEmpty())
-    {
-        qWarning() << "No scatterplot view selected";
-        return;
-    }
-
-
-    auto scatterplotViewFactory = mv::plugins().getPluginFactory("Scatterplot View");
-    if (scatterplotViewFactory)
-    {
-        for (auto plugin : mv::plugins().getPluginsByFactory(scatterplotViewFactory))
-        {
-            if (plugin->getGuiName() == scatterplotName)
-            {
-
-                mv::gui::PixelSelectionAction* pixelSelectionAction = findActionByPath<mv::gui::PixelSelectionAction>(plugin, "Settings/Selection/Point Selection");
-                if (pixelSelectionAction) {
-                    PixelSelectionTool* pixelSelectionTool = pixelSelectionAction->getPixelSelectionTool();
-                    if (pixelSelectionTool) {
-                        _pixelSelectionStartedConnection = connect(pixelSelectionTool, &PixelSelectionTool::started, this, [this]() {
-                            _settingsAction.getCommonOptionsHolder().getSelectionModeAction().setChecked(true);
-                            });
-                        //bool ok2 = connect(pixelSelectionTool, &PixelSelectionTool::ended, this, [this]() {
-                            //qInfo() << "Pixel selection ended";
-                            //});
-                        //qDebug() << "Connect started:" << ok1 << "ended:" << ok2;
-                    }
-                    else {
-                        qWarning() << "PixelSelectionTool is null!";
-                    }
-                }
-                else
-                {
-                    qWarning() << "Pixel selection tool not found.";
-                }
-            }
-        }
-    }
-    else
-    {
-        qWarning() << "Scatterplot View factory not found.";
-    }
-}*/
 
 void Computation::findCommonGenes()
 {
@@ -4294,19 +4047,23 @@ void Computation::colorScatterPlots()
         _scatterplotPointColoringDataset1->setGuiName("PCA: "+ selectedPCADimensionName);
         _scatterplotPointColoringDataset2->setGuiName("PCA: " + selectedPCADimensionName);
         
-       auto value1= createScatterplotPointColors(scatterplotColorDataset1Id, scatterplotOpacityDataset1Id, colorMapStringValue, _selectedClusterIndices1,
-            pcaDataset1ID, _embeddingDataset1->getNumPoints(),
-            selectedPCADimensionName, minVal1, maxVal1, false, sentinelValMinMax1, lowRangePercentile,highRangePercentile, 0.2, 1.0);
-       auto value2 = createScatterplotPointColors(scatterplotColorDataset2Id, scatterplotOpacityDataset2Id, colorMapStringValue, _selectedClusterIndices2,
-            pcaDataset2ID, _embeddingDataset2->getNumPoints(),
-            selectedPCADimensionName, minVal2, maxVal2, false, sentinelValMinMax2, lowRangePercentile, highRangePercentile, 0.2,1.0);
-       minVal1 = value1.first;
-       maxVal1 = value1.second;
-       minVal2 = value2.first;
-       maxVal2 = value2.second;;
+        const auto value1 = createScatterplotPointColors(
+            scatterplotColorDataset1Id, scatterplotOpacityDataset1Id, colorMapStringValue,
+            _selectedClusterIndices1, pcaDataset1ID, _embeddingDataset1->getNumPoints(),
+            selectedPCADimensionName, minVal1, maxVal1, false, sentinelValMinMax1,
+            lowRangePercentile, highRangePercentile, 0.2f, 1.0f);
+        const auto value2 = createScatterplotPointColors(
+            scatterplotColorDataset2Id, scatterplotOpacityDataset2Id, colorMapStringValue,
+            _selectedClusterIndices2, pcaDataset2ID, _embeddingDataset2->getNumPoints(),
+            selectedPCADimensionName, minVal2, maxVal2, false, sentinelValMinMax2,
+            lowRangePercentile, highRangePercentile, 0.2f, 1.0f);
+        minVal1 = value1.first;
+        maxVal1 = value1.second;
+        minVal2 = value2.first;
+        maxVal2 = value2.second;
     }
     else {
-        if (!_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()  || !_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()) {
+        if (!hasValidPointDatasets()) {
             setStatusMessage("E", "No valid Point datasets", "");
             _isColoringScatterplots = false;
             return;
@@ -4338,16 +4095,20 @@ void Computation::colorScatterPlots()
             _scatterplotPointColoringDataset2->setGuiName("Gene expression: Gene unavailable");
         }
         
-        auto value1 = createScatterplotPointColors(scatterplotColorDataset1Id, scatterplotOpacityDataset1Id,colorMapStringValue, _selectedClusterIndices1,
-            geneDataset1ID, _embeddingDataset1->getNumPoints(),
-            selectedGeneName1, minVal1, maxVal1, true, sentinelValMinMax1, lowRangePercentile, highRangePercentile, 0.2, 1.0);
-        auto value2 = createScatterplotPointColors(scatterplotColorDataset2Id, scatterplotOpacityDataset2Id,colorMapStringValue, _selectedClusterIndices2,
-            geneDataset2ID, _embeddingDataset2->getNumPoints(),
-            selectedGeneName2, minVal2, maxVal2, true, sentinelValMinMax2, lowRangePercentile, highRangePercentile, 0.2, 1.0);
+        const auto value1 = createScatterplotPointColors(
+            scatterplotColorDataset1Id, scatterplotOpacityDataset1Id, colorMapStringValue,
+            _selectedClusterIndices1, geneDataset1ID, _embeddingDataset1->getNumPoints(),
+            selectedGeneName1, minVal1, maxVal1, true, sentinelValMinMax1,
+            lowRangePercentile, highRangePercentile, 0.2f, 1.0f);
+        const auto value2 = createScatterplotPointColors(
+            scatterplotColorDataset2Id, scatterplotOpacityDataset2Id, colorMapStringValue,
+            _selectedClusterIndices2, geneDataset2ID, _embeddingDataset2->getNumPoints(),
+            selectedGeneName2, minVal2, maxVal2, true, sentinelValMinMax2,
+            lowRangePercentile, highRangePercentile, 0.2f, 1.0f);
         minVal1 = value1.first;
         maxVal1 = value1.second;
         minVal2 = value2.first;
-        maxVal2 = value2.second;;
+        maxVal2 = value2.second;
     }
 
     // Apply coloring and update ranges

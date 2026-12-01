@@ -6,7 +6,6 @@
 #include<string>  
 #include <QFileDialog>
 #include <QPageLayout>
-#include <QWebEngineView>
 #include <chrono>
 #include <typeinfo>
 #include <QJsonDocument>

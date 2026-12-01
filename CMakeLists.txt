@@ -25,12 +25,10 @@ endif()
 # -----------------------------------------------------------------------------
 # Dependencies
 # -----------------------------------------------------------------------------
+# ManiVault's exported targets reference these Qt and OpenGL imported targets.
 find_package(Qt6 COMPONENTS Widgets WebEngineWidgets Concurrent OpenGLWidgets REQUIRED)
 find_package(ManiVault COMPONENTS Core PointData ClusterData CONFIG QUIET)
 find_package(OpenGL REQUIRED)
-
-# Add Spectra include directory (assuming Spectra is downloaded to external/Spectra)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/external/Spectra/include)
 
 # -----------------------------------------------------------------------------
 # Source files
@@ -48,15 +46,10 @@ set(PLUGIN_SOURCES
     src/CorrelationBarDelegate.cpp
     src/ComputationUtils.h
     src/ComputationUtils.cpp
-	src/PcaFast.h
-	src/PcaFastOp.h
-	src/ColorUtils.cpp
-	src/ColorUtils.h
+    src/PcaFast.h
+    src/ColorUtils.cpp
+    src/ColorUtils.h
     PluginInfo.json
-)
-
-set(PLUGIN_MOC_HEADERS
-    src/GradientSurferPlugin.h
 )
 
 source_group(Plugin FILES ${PLUGIN_SOURCES})
@@ -93,7 +86,7 @@ endif()
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets)
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::WebEngineWidgets)
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::OpenGLWidgets)
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Concurrent )
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Concurrent)
 target_link_libraries(${PROJECT_NAME} PRIVATE ManiVault::Core)
 target_link_libraries(${PROJECT_NAME} PRIVATE ManiVault::PointData)
 target_link_libraries(${PROJECT_NAME} PRIVATE ManiVault::ClusterData)

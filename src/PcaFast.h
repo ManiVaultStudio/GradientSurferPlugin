@@ -4,7 +4,6 @@
 #include <Eigen/Dense>
 #include <Eigen/SVD>
 #include <stdexcept>
-#include <QtConcurrent>
 #include <functional>
 #include <string>
 #include <optional>

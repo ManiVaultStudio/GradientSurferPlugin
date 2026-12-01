@@ -74,6 +74,7 @@ private:
     void AutoCompute();
     void setStatusMessage(const QString& status, const QString& message, const QString& color);
     void ManualCompute();
+    bool hasValidPointDatasets() const;
     
 
     // Helper functions for AutoCompute refactor
@@ -97,25 +98,21 @@ private:
     bool populateAndUpdateDatasets(
         mv::Dataset<Points>& fullPointDataset,
         const std::vector<float>& rotatedXYCordinates,
-        /*const std::vector<float>& XYCordinates,*/
         int noOfDimensions,
         const std::vector<int>& columnIndices,
         const std::vector<QString>& dimensionNames);
     bool setupAndTriggerPCA();
 
     void correlationAfterPCA();
-    //void populateLineChartColorPointData();
     void colorScatterPlots();
     void colorLinePlots();
     void clearLinePlots();
     void processAfterPCADatasetsPopulated();
     void clearTables();
-    //void  normalizeData();
     void allPCAsComplete();
     void enableOptions();
     void disableOptions();
     void coorelationScoresForPCs();
-    //void selectionModeAltToggleLogic(QString scatterplotName);
     void findCommonGenes();
     void updateTableHeaders();
     void datasetNamesCheck();
@@ -185,7 +182,6 @@ protected:
     bool _blockColorAllCellswithExpression=false;
     //bool    _pacColoringPaused = false;
     //bool _geneSelectionPaused = false;
-    //bool _blockSelectionMode = false;
     //bool _blockMutualToggle = false;
     bool _blockToggle = false;
     bool _projectOpened = true;

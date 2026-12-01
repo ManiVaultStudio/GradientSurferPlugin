@@ -234,9 +234,6 @@ public:
         const ToggleAction& getPcaColoringAction() const { return _pcaColoringAction; }
         ToggleAction& getPcaColoringAction() { return _pcaColoringAction; }
 
-        //const OptionsAction& getDualPCAColoringAction() const { return _dualPCAColoringAction; }
-        //OptionsAction& getDualPCAColoringAction() { return _dualPCAColoringAction; }
-
         const DimensionPickerAction& getPcaDimensionForColoringAction() const { return _pcaDimensionForColoringAction; }
         DimensionPickerAction& getPcaDimensionForColoringAction() { return _pcaDimensionForColoringAction; }
 
@@ -246,17 +243,6 @@ public:
 
         const TriggerAction& getComputePCAAction() const { return _computePCAAction; }
         TriggerAction& getComputePCAAction() { return _computePCAAction; }
-
-        /*
-        const OptionAction& getNormalizationTypeAction() const { return _normalizationTypeAction; }
-        OptionAction& getNormalizationTypeAction() { return _normalizationTypeAction; }
-
-        const ToggleAction& getNormalizeCombinedDatasetsAction() const { return _normalizeCombinedDatasetsAction; }
-        ToggleAction& getNormalizeCombinedDatasetsAction() { return _normalizeCombinedDatasetsAction; }
-        */
-
-        //const ToggleAction& getSelectionModeAction() const { return _selectionModeAction; }
-        //ToggleAction& getSelectionModeAction() { return _selectionModeAction; }
 
 
         const IntegralAction& getBottomNRowsAction() const { return _bottomNRowsAction; }
@@ -272,9 +258,6 @@ public:
         StatusBarAction* getStatusBarAction() { return _statusBarActionWidget; }
         const StringAction& getStatusMessageAction() const { return _statusMessageAction; }
         StringAction& getStatusMessageAction() { return _statusMessageAction; }
-
-        //const ToggleAction& getColorAllCellsWithExpressionAction() const { return _colorAllCellsWithExpressionAction; }
-        //ToggleAction& getColorAllCellsWithExpressionAction() { return _colorAllCellsWithExpressionAction; }
 
         const StringAction& getTableSearchBoxAction() const { return _tableSearchBoxAction; }
         StringAction& getTableSearchBoxAction() { return _tableSearchBoxAction; }
@@ -332,12 +315,8 @@ public:
 
         ToggleAction                _autoComputeAction;
         ToggleAction                 _pcaColoringAction;
-        //OptionsAction                 _dualPCAColoringAction;
         DimensionPickerAction        _pcaDimensionForColoringAction;
         OptionAction                 _correlationCalculationTypeAction;
-        //ToggleAction                 _normalizeCombinedDatasetsAction;
-        //OptionAction                _normalizationTypeAction;
-        //ToggleAction                _selectionModeAction;
 
 
 
@@ -347,7 +326,6 @@ public:
         ToggleAction               _showAdvancedOptions;
         StatusBarAction* _statusBarActionWidget;
         StringAction                        _statusMessageAction;
-        //ToggleAction         _colorAllCellsWithExpressionAction;
         StringAction         _tableSearchBoxAction;
         OptionAction       _clusterDatasetSelectionAction;
         OptionAction       _comparatorDataset1SelectorAction;
