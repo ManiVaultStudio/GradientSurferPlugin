@@ -2712,8 +2712,8 @@ void Computation::processAfterPCAComplete()
             std::vector<int> geneIDVector1{ geneId1 };
             std::vector<int> geneIDVector2{ geneId2 };
 
-            gradient_surfer::streaming::populateDataForDimensions(pointDataset1, genePointVector1, geneIDVector1, _selectedClusterIndices1);
-            gradient_surfer::streaming::populateDataForDimensions(pointDataset2, genePointVector2, geneIDVector2, _selectedClusterIndices2);
+            gradient_surfer::streaming::copyDataForDimensions(pointDataset1, genePointVector1, geneIDVector1, _selectedClusterIndices1);
+            gradient_surfer::streaming::copyDataForDimensions(pointDataset2, genePointVector2, geneIDVector2, _selectedClusterIndices2);
 
             for (int j = 0; j < nComps; ++j) {
                 float loadingVal = loadings[j];
@@ -2793,7 +2793,7 @@ void Computation::coorelationScoresForPCs()
 
     // Extract Y coordinates
     std::vector<float> yCoordinates(numRotatedPoints);
-    _rotatedSelectedEmbeddingDataset->extractDataForDimension(yCoordinates, colorDimIdx);
+    gradient_surfer::streaming::copyColumn(_rotatedSelectedEmbeddingDataset, yCoordinates, colorDimIdx);
     if (yCoordinates.empty() || static_cast<int>(yCoordinates.size()) != numRotatedPoints) {
         qWarning() << "Y coordinates size mismatch: expected" << numRotatedPoints
             << "but got" << yCoordinates.size();
@@ -2966,10 +2966,10 @@ void Computation::correlationAfterPCA()
     }
 
     std::vector<float> selectedPC2(numAllCells2);
-    _pcaCommonGenesDataset2->extractDataForDimension(selectedPC2, selectedPCDimension);
+    gradient_surfer::streaming::copyColumn(_pcaCommonGenesDataset2, selectedPC2, selectedPCDimension);
 
     std::vector<float> selectedPC1(numAllCells1);
-    _pcaCommonGenesDataset1->extractDataForDimension(selectedPC1, selectedPCDimension);
+    gradient_surfer::streaming::copyColumn(_pcaCommonGenesDataset1, selectedPC1, selectedPCDimension);
 
     std::vector<float> correlationGenePC2;
     std::vector<float> correlationGenePC1;
@@ -3056,7 +3056,7 @@ bool Computation::populateEmbeddingCoordinates(int xEmbeddingIndex, int yEmbeddi
     int embeddingIndices[2] = { xEmbeddingIndex, yEmbeddingIndex };
     if (_selectionDataset == 1)
     {
-        gradient_surfer::streaming::populateDataForDimensions(_embeddingDataset1,
+        gradient_surfer::streaming::copyDataForDimensions(_embeddingDataset1,
             XYCoordinates,
             std::vector<int>(embeddingIndices, embeddingIndices + 2),
             _filteredSelectionIndices
@@ -3064,7 +3064,7 @@ bool Computation::populateEmbeddingCoordinates(int xEmbeddingIndex, int yEmbeddi
     }
     else if (_selectionDataset == 2)
     {
-        gradient_surfer::streaming::populateDataForDimensions(_embeddingDataset2,
+        gradient_surfer::streaming::copyDataForDimensions(_embeddingDataset2,
             XYCoordinates,
             std::vector<int>(embeddingIndices, embeddingIndices + 2),
             _filteredSelectionIndices
@@ -3105,10 +3105,10 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
     std::vector<float> cellbygenematrix(numCells * numGenes);
 
     try {
-        gradient_surfer::streaming::populateDataForDimensions(fullNormalizedPointDataset, cellbygenematrix, columnIndices, _filteredSelectionIndices);
+        gradient_surfer::streaming::copyDataForDimensions(fullNormalizedPointDataset, cellbygenematrix, columnIndices, _filteredSelectionIndices);
     }
     catch (const std::exception& ex) {
-        qWarning() << "Exception in populateDataForDimensions:" << ex.what();
+        qWarning() << "Exception in copyDataForDimensions:" << ex.what();
         setStatusMessage("E", "Error occurred during populating filtered data", "");
         return false;
     }
@@ -3144,7 +3144,7 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
     dimensionNamesWithYCoords.push_back("Mean Expr Selected Genes");
     dimensionNamesWithYCoords.insert(dimensionNamesWithYCoords.end(), dimensionNames.begin(), dimensionNames.end());
     std::vector<float> rotatedYCoord(numCells * 1);
-    _rotatedSelectedEmbeddingDataset->extractDataForDimension(rotatedYCoord, 1);
+    gradient_surfer::streaming::copyColumn(_rotatedSelectedEmbeddingDataset, rotatedYCoord, 1);
     std::vector<float> meanSelectedGenes(numCells, 0.0f);
     std::vector<float> meanAllGenes(numCells, 0.0f);
     for (size_t iC = 0; iC < numCells; ++iC) {
@@ -3343,11 +3343,11 @@ bool Computation::setupAndTriggerPCA()
             
             if (_selectionDataset == 1)
             {
-                gradient_surfer::streaming::populateDataForDimensions(pointDataset1, cellByGeneMatrix0, geneDataset0, cellIndices0);
+                gradient_surfer::streaming::copyDataForDimensions(pointDataset1, cellByGeneMatrix0, geneDataset0, cellIndices0);
             }
             else if (_selectionDataset == 2)
             {
-                gradient_surfer::streaming::populateDataForDimensions(pointDataset2, cellByGeneMatrix0, geneDataset0, cellIndices0);
+                gradient_surfer::streaming::copyDataForDimensions(pointDataset2, cellByGeneMatrix0, geneDataset0, cellIndices0);
             }
             else
             {
@@ -3357,7 +3357,7 @@ bool Computation::setupAndTriggerPCA()
             }
         }
         catch (const std::exception& ex) {
-            qWarning() << "Exception in populateDataForDimensions:" << ex.what();
+            qWarning() << "Exception in copyDataForDimensions:" << ex.what();
             setStatusMessage("E", "Error occurred during populating filtered data", "");
             return false;
         }
@@ -3382,11 +3382,11 @@ bool Computation::setupAndTriggerPCA()
     }
 
     try {
-        gradient_surfer::streaming::populateDataForDimensions(pointDataset2, cellByGeneMatrix2, geneDataset2, _selectedClusterIndices2);
-        gradient_surfer::streaming::populateDataForDimensions(pointDataset1, cellByGeneMatrix1, geneDataset1, _selectedClusterIndices1);
+        gradient_surfer::streaming::copyDataForDimensions(pointDataset2, cellByGeneMatrix2, geneDataset2, _selectedClusterIndices2);
+        gradient_surfer::streaming::copyDataForDimensions(pointDataset1, cellByGeneMatrix1, geneDataset1, _selectedClusterIndices1);
     }
     catch (const std::exception& ex) {
-        qWarning() << "Exception in populateDataForDimensions:" << ex.what();
+        qWarning() << "Exception in copyDataForDimensions:" << ex.what();
         setStatusMessage("E", "Error occurred during populating filtered data", "");
         return false;
     }
@@ -3427,11 +3427,11 @@ bool Computation::setupAndTriggerPCA()
             if (pointDataset1.isValid()) {
 
                 try {
-                    gradient_surfer::streaming::populateDataForDimensions(pointDataset1,
+                    gradient_surfer::streaming::copyDataForDimensions(pointDataset1,
                         expDataSelectedCellGene, _geneOfInterestIndices0, _filteredSelectionIndices);
                 }
                 catch (const std::exception& ex) {
-                    qWarning() << "Exception in populateDataForDimensions:" << ex.what();
+                    qWarning() << "Exception in copyDataForDimensions:" << ex.what();
                     setStatusMessage("E", "Error occurred during populating filtered data for line chart", "");
                     return false;
                 }
@@ -3442,11 +3442,11 @@ bool Computation::setupAndTriggerPCA()
             if (pointDataset1.isValid()) {
 
                 try {
-                    gradient_surfer::streaming::populateDataForDimensions(pointDataset2,
+                    gradient_surfer::streaming::copyDataForDimensions(pointDataset2,
                         expDataSelectedCellGene, _geneOfInterestIndices0, _filteredSelectionIndices);
                 }
                 catch (const std::exception& ex) {
-                    qWarning() << "Exception in populateDataForDimensions:" << ex.what();
+                    qWarning() << "Exception in copyDataForDimensions:" << ex.what();
                     setStatusMessage("E", "Error occurred during populating filtered data for line chart", "");
                     return false;
                 }
@@ -3763,7 +3763,7 @@ void Computation::colorLinePlots()
             {
                 const int numbpts = _pcaSelectedEmbeddingDataset->getNumPoints();
                 std::vector<float> selectedData(numbpts);
-                _pcaSelectedEmbeddingDataset->extractDataForDimension(selectedData, colordimensionIndx);
+                gradient_surfer::streaming::copyColumn(_pcaSelectedEmbeddingDataset, selectedData, colordimensionIndx);
                 if (!selectedData.empty()) {
                     auto [minIt, maxIt] = std::minmax_element(selectedData.begin(), selectedData.end());
                     minValue = *minIt;
@@ -3808,7 +3808,7 @@ void Computation::colorLinePlots()
                 {
                     const int numbpts = _lineChartPointDataset1->getNumPoints();
                     std::vector<float> selectedData(numbpts);
-                    _lineChartPointDataset1->extractDataForDimension(selectedData, colordimensionIndx);
+                    gradient_surfer::streaming::copyColumn(_lineChartPointDataset1, selectedData, colordimensionIndx);
                     if (!selectedData.empty()) {
                         minValue = percentile(selectedData, customOptions.getLowRangeColoringPercentileAction().getValue());
                         maxValue = percentile(selectedData, customOptions.getHighRangeColoringPercentileAction().getValue());

@@ -421,7 +421,7 @@ void Experiments::storeCoordinates()
         std::iota(dimIndices.begin(), dimIndices.end(), 0);
         std::vector<int> pointIndices(numofPoints);
         std::iota(pointIndices.begin(), pointIndices.end(), 0);
-        gradient_surfer::streaming::populateDataForDimensions(dataset,
+        gradient_surfer::streaming::copyDataForDimensions(dataset,
             coordinates,
             dimIndices,
             pointIndices
@@ -581,14 +581,14 @@ void Experiments::applyRotation()
         std::vector<int> dimIndices = { 0, 1 };
         std::vector<int> pointIndices(numofPoints);
         std::iota(pointIndices.begin(), pointIndices.end(), 0); 
-        gradient_surfer::streaming::populateDataForDimensions(dataset,
+        gradient_surfer::streaming::copyDataForDimensions(dataset,
             XYCoordinates,
             dimIndices,
             pointIndices
         );
     }
     catch (const std::exception& ex) {
-        qWarning() << "Exception in populateDataForDimensions:" << ex.what();
+        qWarning() << "Exception in copyDataForDimensions:" << ex.what();
         return;
     }
 
@@ -643,14 +643,14 @@ void Experiments::applyFlip()
         std::vector<int> dimIndices = { 0, 1 };
         std::vector<int> pointIndices(numofPoints);
         std::iota(pointIndices.begin(), pointIndices.end(), 0);
-        gradient_surfer::streaming::populateDataForDimensions(dataset,
+        gradient_surfer::streaming::copyDataForDimensions(dataset,
             XYCoordinates,
             dimIndices,
             pointIndices
         );
     }
     catch (const std::exception& ex) {
-        qWarning() << "Exception in populateDataForDimensions:" << ex.what();
+        qWarning() << "Exception in copyDataForDimensions:" << ex.what();
         return;
     }
 

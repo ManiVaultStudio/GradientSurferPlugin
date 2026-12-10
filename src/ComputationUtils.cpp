@@ -1386,7 +1386,7 @@ bool computeCorrelationGeneCoords(const std::vector<int>& cellIndices, const mv:
 #pragma omp parallel for
     for (int geneIdx = 0; geneIdx < numGenes; ++geneIdx) {
         std::vector<float> geneColumn;
-        fullDataset->extractDataForDimension(geneColumn, geneIdx);
+        gradient_surfer::streaming::copyColumn(fullDataset, geneColumn, geneIdx);
         std::vector<float> geneVals(numCells);
         float meanGene = 0.0f;
 
@@ -1460,7 +1460,7 @@ bool computeCorrelationGenePC(const mv::Dataset<Points>& fullDataset, const std:
         std::vector<float> geneVals(numCellsFilt);
 
         std::vector<int> geneIndex = { geneIdx };
-        gradient_surfer::streaming::populateDataForDimensions(fullDataset, geneVals, geneIndex, allClusterFilteredIndices);
+        gradient_surfer::streaming::copyDataForDimensions(fullDataset, geneVals, geneIndex, allClusterFilteredIndices);
         float sumGene = 0.0f;
         for (float v : geneVals) sumGene += v;
         float meanGene = sumGene / numCellsFilt;
@@ -1533,7 +1533,7 @@ std::pair<float, float> findDatasetLimits(QString datasetID)
     // temporary memory to one column while keeping the reduction parallel.
     for (int column = 0; column < numCols; ++column) {
         std::vector<float> values;
-        dataset->extractDataForDimension(values, column);
+        gradient_surfer::streaming::copyColumn(dataset, values, column);
 
         const auto availableThreads = std::max(1u, std::thread::hardware_concurrency());
         constexpr std::size_t parallelThreshold = 256 * 1024;
@@ -2085,14 +2085,14 @@ void createLineChartClusterColors(QString coloringDataset, QString colorMapValue
     if (useFulldata) {
         geneExpValues.resize(pointValuesDatasetFull->getNumPoints());
         newClusters.reserve(pointValuesDatasetFull->getNumPoints());
-        pointValuesDatasetFull->extractDataForDimension(geneExpValues, dimensionIndex);
+        gradient_surfer::streaming::copyColumn(pointValuesDatasetFull, geneExpValues, dimensionIndex);
     }
     else
         {
         std::vector<int> dimensionIndxContainer = { dimensionIndex };
         geneExpValues.resize(selectedIndices.size());
         newClusters.reserve(selectedIndices.size());
-        gradient_surfer::streaming::populateDataForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
+        gradient_surfer::streaming::copyDataForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
     }
 
     for (size_t i = 0; i < geneExpValues.size(); ++i) {
@@ -2213,7 +2213,7 @@ void createScatterplotClusterColors(QString coloringDataset, QString colorMapVal
 
     std::vector<int> dimensionIndxContainer = { dimensionIndex };
     std::vector<float> geneExpValues(selectedIndices.size() * dimensionIndxContainer.size());
-    gradient_surfer::streaming::populateDataForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
+    gradient_surfer::streaming::copyDataForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
 
     // Group indices by unique PCA value
     std::map<float, std::vector<std::seed_seq::result_type>> valueToIndices;
@@ -2343,7 +2343,7 @@ std::pair<float, float> createScatterplotPointColors(QString coloringDataset, QS
             qWarning() << "Data mismatch: number of points does not match selected indices.";
             return { 0.0f, 0.0f };
         }
-        pointValuesDatasetFull->extractDataForDimension(geneExpValues, dimensionIndex);
+        gradient_surfer::streaming::copyColumn(pointValuesDatasetFull, geneExpValues, dimensionIndex);
     }
     else {
         if (!selectedIndices.empty() && *std::max_element(selectedIndices.begin(), selectedIndices.end()) >= pointValuesDatasetFull->getNumPoints()) {
@@ -2353,7 +2353,7 @@ std::pair<float, float> createScatterplotPointColors(QString coloringDataset, QS
             return { 0.0f, 0.0f };
         }
         std::vector<int> dimIdx = { dimensionIndex };
-        gradient_surfer::streaming::populateDataForDimensions(pointValuesDatasetFull, geneExpValues, dimIdx, selectedIndices);
+        gradient_surfer::streaming::copyDataForDimensions(pointValuesDatasetFull, geneExpValues, dimIdx, selectedIndices);
     }
 
     if (geneExpValues.size() != selectedIndices.size()) {
