@@ -1,9 +1,15 @@
 #include "Experiments.h"
+#include "StreamedPointData.h"
+
 #include <QFileDialog>
+
 #include <QMessageBox>
+
 #include <QDebug>
+
 #include "ComputationUtils.h"
-#include "Computation.h" 
+
+#include "Computation.h"
 
 using namespace mv;
 
@@ -42,7 +48,6 @@ void Experiments::setupExperimentActions()
     connect(&_rotationDebounceTimer, &QTimer::timeout, this, [this]() {
         applyRotation();
         });
-
 
     expOpts.getRotationDegreeAction().setToolTip("Rotation Angle");
     expOpts.getRotationDegreeAction().setDefaultWidgetFlags(DecimalAction::Slider | DecimalAction::SpinBox);
@@ -87,7 +92,6 @@ void Experiments::setupExperimentActions()
     connect(&expOpts.getSaveGeneListAction(), &TriggerAction::triggered, this, [this]() {
         saveSelectedGeneList();
         });
-
 
     expOpts.getStoreCoordinatesAction().setToolTip("Store Coordinates");
     expOpts.getStoreCoordinatesAction().setIconByName("document-save");
@@ -137,9 +141,6 @@ void Experiments::setupExperimentActions()
     expOpts.getGeneListTableSaveBottomNAction().setToolTip("Bottom N Genes to Save");
     expOpts.getGeneListTableSaveBottomNAction().setDefaultWidgetFlags(IntegralAction::SpinBox | IntegralAction::Slider);
 
-
-
-
     connect(&expOpts.getSaveTablesAction(), &TriggerAction::triggered, this, [this]() { saveTables(); });
     connect(&expOpts.getStoreSelectionAction(), &TriggerAction::triggered, this, [this]() { storeSelection(); });
     connect(&expOpts.getLoadSelectionAction(), &TriggerAction::triggered, this, [this]() { loadSelection(); });
@@ -187,7 +188,6 @@ void Experiments::saveSelectedGeneList()
         QMessageBox::warning(_parentWidget, "Save Selected Genes", "Top N and Bottom N must be greater than zero.");
         return;
     }
-
 
     // Sort by correlationValue descending
     std::vector<CorrelationGeneCoords> sortedGenes = *geneCorrValues;
@@ -302,7 +302,6 @@ void Experiments::saveTables()
     file.close();
     QMessageBox::information(_parentWidget, "Save Tables", "All tables saved to:\n" + fileName);
 }
-
 
 void Experiments::storeSelection()
 {
@@ -422,7 +421,7 @@ void Experiments::storeCoordinates()
         std::iota(dimIndices.begin(), dimIndices.end(), 0);
         std::vector<int> pointIndices(numofPoints);
         std::iota(pointIndices.begin(), pointIndices.end(), 0);
-        dataset->populateDataForDimensions(
+        gradient_surfer::streaming::populateDataForDimensions(dataset,
             coordinates,
             dimIndices,
             pointIndices
@@ -582,7 +581,7 @@ void Experiments::applyRotation()
         std::vector<int> dimIndices = { 0, 1 };
         std::vector<int> pointIndices(numofPoints);
         std::iota(pointIndices.begin(), pointIndices.end(), 0); 
-        dataset->populateDataForDimensions(
+        gradient_surfer::streaming::populateDataForDimensions(dataset,
             XYCoordinates,
             dimIndices,
             pointIndices
@@ -644,7 +643,7 @@ void Experiments::applyFlip()
         std::vector<int> dimIndices = { 0, 1 };
         std::vector<int> pointIndices(numofPoints);
         std::iota(pointIndices.begin(), pointIndices.end(), 0);
-        dataset->populateDataForDimensions(
+        gradient_surfer::streaming::populateDataForDimensions(dataset,
             XYCoordinates,
             dimIndices,
             pointIndices
@@ -679,7 +678,6 @@ void Experiments::applyFlip()
             correctRangeAndAutoCompute();
         }
 }
-
 
 void Experiments::correctRangeAndAutoCompute()
 {

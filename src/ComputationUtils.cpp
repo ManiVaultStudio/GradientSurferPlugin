@@ -1,45 +1,79 @@
 #include "ComputationUtils.h"
+#include "StreamedPointData.h"
+
 #include "ColorUtils.h"
 
 #define NOMINMAX
 
 #include <QString>
+
 #include <QElapsedTimer>
+
 #include <QDebug>
+
 #include <QColor>
+
 #include <QtGlobal>
+
 #include <vector>
+
 #include <algorithm>
+
 #include <numeric>
+
+#include <thread>
+
 #include <cmath>
+
 #include <cassert>
+
 #include <stdexcept>
+
 #include <cmath>
+
 #include <QJsonDocument>
+
 #include <QRegularExpression>
+
 #include <QJsonObject>
+
 #include <QJsonArray>
+
 #include <iostream>
+
 #include <QHeaderView>
+
 #include<set>
+
 #include <QStringList>
+
 #include "util/StyledIcon.h"
+
 #include <QStyledItemDelegate>
+
 #include <random>
+
 #include <cstdint>
+
 #if !defined(_WIN32)
 #include <unistd.h>
+
 #endif
 #if defined(_WIN32)
 #include <windows.h>
+
 #undef min
 #undef max
 #elif defined(__APPLE__)
 #include <sys/types.h>
+
 #include <sys/sysctl.h>
+
 #include <mach/mach.h>
+
 #elif defined(__linux__)
 #include <sys/sysinfo.h>
+
 #endif
 
 using namespace mv;
@@ -162,7 +196,6 @@ void customMessageHandler(QtMsgType type, const QMessageLogContext& context, con
     if (type == QtFatalMsg)
         abort();
 }
-
 
 FunctionTimer::FunctionTimer(const QString& functionName)
     : _functionName(functionName)
@@ -697,14 +730,11 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
                                             try {
                                                 colorDatasetPickerValueAction->setCurrentDataset(clusterDataset);
 
-
                                             }
                                             catch (const std::exception& e)
                                             {
                                                 qCritical() << "Error setting current dataset:" << e.what();
                                             }
-
-
 
                                         }
 
@@ -749,8 +779,6 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
                                                 qCritical() << "Error setting current dataset:" << e.what();
                                             }
 
-
-
                                         }
 
                                     }
@@ -758,10 +786,7 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
                                 }
                             }
 
-
                         }
-
-
 
                     }
                     else
@@ -849,14 +874,10 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
                                             //opacityPickerValueAction->setCurrentText(opacityDataset->getGuiName());
                                         //}
 
-
                                     }
-                                   
 
                                 }
                             }
-
-
 
                         }
                     }
@@ -891,7 +912,6 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
             }
         }
     }
-
 
 }
 
@@ -1312,8 +1332,8 @@ bool computeCorrelationGeneCoords(const std::vector<int>& cellIndices, const mv:
 {
     FunctionTimer timer(Q_FUNC_INFO);
     const int numGenes = dataset->getNumDimensions();
-    const int numCells = cellIndices.size();
-    const int numCoords = coords.size();
+    const auto numCells = cellIndices.size();
+    const auto numCoords = coords.size();
 
     //assert(numCells == numCoords);
     if (numCells != numCoords) {
@@ -1322,16 +1342,15 @@ bool computeCorrelationGeneCoords(const std::vector<int>& cellIndices, const mv:
         return false;
     }
 
-
+    if (numCells == 0 || numGenes == 0)
+        return false;
 
     std::vector<std::pair<float, int>> coordIndexPairs;
     for (size_t i = 0; i < cellIndices.size(); ++i) {
         coordIndexPairs.emplace_back(coords[i], cellIndices[i]);
     }
 
-
     std::sort(coordIndexPairs.begin(), coordIndexPairs.end());
-
 
     std::vector<int> sortedCellIndices;
     std::vector<float> sortedCoords;
@@ -1343,13 +1362,11 @@ bool computeCorrelationGeneCoords(const std::vector<int>& cellIndices, const mv:
         sortedCellIndices.push_back(pair.second);
     }
 
-
-
     float meanCoord = computeMean(sortedCoords);
 
     std::vector<float> centeredCoords(numCells);
     float normCoord = 0.0f;
-    for (int i = 0; i < numCells; ++i) {
+    for (std::size_t i = 0; i < numCells; ++i) {
         float c = sortedCoords[i] - meanCoord;
         centeredCoords[i] = c;
         normCoord += c * c;
@@ -1357,23 +1374,33 @@ bool computeCorrelationGeneCoords(const std::vector<int>& cellIndices, const mv:
 
     corrVector.clear();
     corrVector.resize(numGenes);
+    const auto fullDataset = dataset->getFullDataset<Points>();
+    for (const int row : sortedCellIndices) {
+        if (row < 0 || static_cast<std::uint64_t>(row) >= fullDataset->getNumPoints()) {
+            qCritical() << "Point index is outside the expression dataset:" << row;
+            corrVector.clear();
+            return false;
+        }
+    }
 
 #pragma omp parallel for
     for (int geneIdx = 0; geneIdx < numGenes; ++geneIdx) {
+        std::vector<float> geneColumn;
+        fullDataset->extractDataForDimension(geneColumn, geneIdx);
         std::vector<float> geneVals(numCells);
         float meanGene = 0.0f;
 
-        for (int i = 0; i < numCells; ++i) {
-            int rowIdx = sortedCellIndices[i];
-            float val = dataset->getValueAt(rowIdx * numGenes + geneIdx);
+        for (std::size_t i = 0; i < numCells; ++i) {
+            const int rowIdx = sortedCellIndices[i];
+            float val = geneColumn[rowIdx];
             geneVals[i] = val;
             meanGene += val;
         }
-        meanGene /= numCells;
+        meanGene /= static_cast<float>(numCells);
 
         float normGene = 0.0f;
         float dotProd = 0.0f;
-        for (int i = 0; i < numCells; ++i) {
+        for (std::size_t i = 0; i < numCells; ++i) {
             float centered = geneVals[i] - meanGene;
             normGene += centered * centered;
             dotProd += centered * centeredCoords[i];
@@ -1408,9 +1435,8 @@ bool computeCorrelationGenePC(const mv::Dataset<Points>& fullDataset, const std:
     FunctionTimer timer(Q_FUNC_INFO);
 
     const int numGenes = fullDataset->getNumDimensions();
-    const int numAllCells = fullDataset->getNumPoints();
-    const int numCellsFilt = allClusterFilteredIndices.size();
-    const int numCellsInPC = selectedPC.size();
+    const auto numCellsFilt = allClusterFilteredIndices.size();
+    const auto numCellsInPC = selectedPC.size();
 
     if (numCellsFilt != numCellsInPC) {
         qCritical() << "numCellsFilt does not match numCellsInPC" << numCellsFilt << numCellsInPC;
@@ -1421,7 +1447,7 @@ bool computeCorrelationGenePC(const mv::Dataset<Points>& fullDataset, const std:
 
     std::vector<float> centeredCoords(numCellsFilt);
     float normCoord = 0.0f;
-    for (int i = 0; i < numCellsFilt; ++i) {
+    for (std::size_t i = 0; i < numCellsFilt; ++i) {
         float c = selectedPC[i] - meanCoord;
         centeredCoords[i] = c;
         normCoord += c * c;
@@ -1434,14 +1460,14 @@ bool computeCorrelationGenePC(const mv::Dataset<Points>& fullDataset, const std:
         std::vector<float> geneVals(numCellsFilt);
 
         std::vector<int> geneIndex = { geneIdx };
-        fullDataset->populateDataForDimensions(geneVals, geneIndex, allClusterFilteredIndices);
+        gradient_surfer::streaming::populateDataForDimensions(fullDataset, geneVals, geneIndex, allClusterFilteredIndices);
         float sumGene = 0.0f;
         for (float v : geneVals) sumGene += v;
         float meanGene = sumGene / numCellsFilt;
 
         float normGene = 0.0f;
         float dotProd = 0.0f;
-        for (int i = 0; i < numCellsFilt; ++i) {
+        for (std::size_t i = 0; i < numCellsFilt; ++i) {
             float centered = geneVals[i] - meanGene;
             normGene += centered * centered;
             dotProd += centered * centeredCoords[i];
@@ -1493,85 +1519,63 @@ std::pair<float, float> findDatasetLimits(QString datasetID)
         return { 0.0f, 0.0f };
     }
 
-    const int numRows = dataset->getNumPoints();
+    const std::uint64_t numRows = dataset->getNumPoints();
     const int numCols = dataset->getNumDimensions();
 
-    if (numRows <= 0 || numCols <= 0) {
+    if (numRows == 0 || numCols <= 0) {
         qWarning() << "Dataset is empty or has no dimensions:" << datasetID;
         return { 0.0f, 0.0f };
     }
-    int x = 2; // Fraction denominator for RAM usage threshold
-    RamInfo ram = getSystemRamInfo();
-    std::uint64_t freeRam = ram.available;
-    std::uint64_t totalRam = ram.total;
-    std::uint64_t occupiedRam = (ram.total > ram.available) ? (ram.total - ram.available) : 0;
-    constexpr double bytesPerGB = 1024.0 * 1024.0 * 1024.0;
-    double freeRamGB = static_cast<double>(freeRam) / bytesPerGB;
-    double totalRamGB = static_cast<double>(totalRam) / bytesPerGB;
-    double occupiedRamGB = static_cast<double>(occupiedRam) / bytesPerGB;
-    //qInfo() << "Available RAM:" << QString::number(freeRamGB, 'f', 2) << "GB,"<< "Total RAM:" << QString::number(totalRamGB, 'f', 2) << "GB,"<< "Occupied RAM:" << QString::number(occupiedRamGB, 'f', 2) << "GB";
-    constexpr uint64_t bytesPerFloat = 4ULL;
-    uint64_t requiredBytes = static_cast<uint64_t>(numRows) * static_cast<uint64_t>(numCols) * bytesPerFloat;
-    double requiredGB = static_cast<double>(requiredBytes) / bytesPerGB;
-
-    // New condition: if requiredBytes > available RAM / x, return default values
-    if (freeRam > 0 && requiredBytes > (freeRam / x)) {
-        qWarning() << "Dataset too large to process compute data ranges:"
-            << "numRows:" << numRows
-            << "numCols:" << numCols
-            << "Applying default range due to RAM threshold."
-            << "Dataset requires at least" << QString::number(requiredGB, 'f', 2) << "GB memory.";
-        return { -1000.0f, +1000.0f };
-    }
-
-    int numThreads = std::thread::hardware_concurrency();
-    if (numThreads <= 0) numThreads = 4; // fallback
-
-    const int chunkSize = (numRows + numThreads - 1) / numThreads;
-
-    std::vector<std::thread> threads;
-    std::vector<float> threadMins(numThreads, std::numeric_limits<float>::max());
-    std::vector<float> threadMaxs(numThreads, std::numeric_limits<float>::lowest());
-
-    auto worker = [&](int tid, int rowStart, int rowEnd) {
-        float localMin = std::numeric_limits<float>::max();
-        float localMax = std::numeric_limits<float>::lowest();
-
-        for (int i = rowStart; i < rowEnd; ++i) {
-            for (int j = 0; j < numCols; ++j) {
-                int index = i * numCols + j;
-                float value = dataset->getValueAt(index);
-
-                if (!std::isnan(value) && !std::isinf(value)) {
-                    localMin = std::min(localMin, value);
-                    localMax = std::max(localMax, value);
-                }
-            }
-        }
-
-        threadMins[tid] = localMin;
-        threadMaxs[tid] = localMax;
-        };
-
-    // Start threads safely
-    for (int t = 0; t < numThreads; ++t) {
-        int rowStart = t * chunkSize;
-        int rowEnd = std::min(rowStart + chunkSize, numRows);
-        if (rowStart >= rowEnd) continue; // skip empty work
-        threads.emplace_back(worker, t, rowStart, rowEnd);
-    }
-
-    for (auto& thread : threads) {
-        if (thread.joinable())
-            thread.join();
-    }
-
     float minVal = std::numeric_limits<float>::max();
     float maxVal = std::numeric_limits<float>::lowest();
 
-    for (int t = 0; t < numThreads; ++t) {
-        minVal = std::min(minVal, threadMins[t]);
-        maxVal = std::max(maxVal, threadMaxs[t]);
+    // Read one dimension at a time through the streaming API. This bounds
+    // temporary memory to one column while keeping the reduction parallel.
+    for (int column = 0; column < numCols; ++column) {
+        std::vector<float> values;
+        dataset->extractDataForDimension(values, column);
+
+        const auto availableThreads = std::max(1u, std::thread::hardware_concurrency());
+        constexpr std::size_t parallelThreshold = 256 * 1024;
+        constexpr std::size_t maximumWorkers = 8;
+        const auto workerCount = values.size() < parallelThreshold
+            ? std::size_t{ 1 }
+            : std::min({ static_cast<std::size_t>(availableThreads), maximumWorkers,
+                values.size() / parallelThreshold });
+        if (workerCount == 0)
+            continue;
+
+        std::vector<std::pair<float, float>> partialLimits(
+            workerCount,
+            { std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest() });
+        std::vector<std::jthread> workers;
+        workers.reserve(workerCount - 1);
+
+        const auto reduceRange = [&values, &partialLimits](const std::size_t worker,
+            const std::size_t first, const std::size_t last) {
+                auto& [localMin, localMax] = partialLimits[worker];
+                for (std::size_t row = first; row < last; ++row) {
+                    const float value = values[row];
+                    if (std::isfinite(value)) {
+                        localMin = std::min(localMin, value);
+                        localMax = std::max(localMax, value);
+                    }
+                }
+            };
+
+        for (std::size_t worker = 1; worker < workerCount; ++worker) {
+            const auto first = values.size() * worker / workerCount;
+            const auto last = values.size() * (worker + 1) / workerCount;
+            workers.emplace_back(reduceRange, worker, first, last);
+        }
+        reduceRange(0, 0, values.size() / workerCount);
+        for (auto& worker : workers)
+            worker.join();
+
+        for (const auto& [localMin, localMax] : partialLimits) {
+            minVal = std::min(minVal, localMin);
+            maxVal = std::max(maxVal, localMax);
+        }
     }
 
     if (minVal == std::numeric_limits<float>::max() ||
@@ -1582,7 +1586,6 @@ std::pair<float, float> findDatasetLimits(QString datasetID)
 
     return { minVal, maxVal };
 }
-
 
 float computeMean(const std::vector<float>& values) {
     if (values.empty()) return 0.0f;
@@ -1820,7 +1823,6 @@ void normalizeVector(std::vector<float>& data, NormalizationType type) {
     }
 }
 
-
 NormalizationType normalizationTypeFromString(const QString& str) {
     if (str == "ZScore") return NormalizationType::ZScore;
     if (str == "MinMax") return NormalizationType::MinMax;
@@ -1840,15 +1842,14 @@ NormalizationType normalizationTypeFromString(const QString& str) {
     return NormalizationType::None;
 }
 
-
 float computeGradientScore(const std::vector<float>& corrArray, const std::vector<float>& expArray) {
     if (corrArray.size() != expArray.size()) {
         qWarning() << "Correlation and expression arrays must have the same size for gradient score calculation.";
         return 0.0f;
     }
     float score = 0.0f;
-    int N = std::min(corrArray.size(), expArray.size());
-    for (int i = 0; i < N; ++i) {
+    const auto count = std::min(corrArray.size(), expArray.size());
+    for (std::size_t i = 0; i < count; ++i) {
         score += corrArray[i] * expArray[i];
     }
     return score;
@@ -2036,7 +2037,6 @@ int findDimensionIndexWithFallback(const std::vector<QString>& dimensionValues, 
     return -1; // Not found
 }
 
-
 void createLineChartClusterColors(QString coloringDataset, QString colorMapValue, std::vector<int>& selectedIndices, QString pointValuesDataset, int numOfTotalPoints, QString dimensionVal, float minValue, float maxValue, bool useFulldata)
 {
 
@@ -2066,14 +2066,12 @@ void createLineChartClusterColors(QString coloringDataset, QString colorMapValue
     coloringDatasetFull->getClusters() = QVector<Cluster>();
     //events().notifyDatasetDataChanged(coloringDatasetFull);
     QVector<Cluster> newClusters;
-    
 
     std::map<float, std::vector<std::seed_seq::result_type>> valueToIndices;
     
     ColormapTypeValue colormap = getColorMapFromString(colorMapValue);
     
     std::vector<QString> getdimensionValues = pointValuesDatasetFull->getDimensionNames();
-
 
     int dimensionIndex = findDimensionIndexWithFallback(getdimensionValues, dimensionVal);
 
@@ -2094,15 +2092,12 @@ void createLineChartClusterColors(QString coloringDataset, QString colorMapValue
         std::vector<int> dimensionIndxContainer = { dimensionIndex };
         geneExpValues.resize(selectedIndices.size());
         newClusters.reserve(selectedIndices.size());
-        pointValuesDatasetFull->populateDataForDimensions(geneExpValues, dimensionIndxContainer, selectedIndices);
+        gradient_surfer::streaming::populateDataForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
     }
-    
-    
+
     for (size_t i = 0; i < geneExpValues.size(); ++i) {
         valueToIndices[geneExpValues[i]].push_back(static_cast<std::seed_seq::result_type>(selectedIndices.at(i)));
     }
-
-
 
     int clusterIdx = 0;
     for (const auto& [value, indices] : valueToIndices) {
@@ -2118,8 +2113,6 @@ void createLineChartClusterColors(QString coloringDataset, QString colorMapValue
     mv::events().notifyDatasetDataChanged(coloringDatasetFull);
 }
 
-
-
 void createClusterLineChartClusterColors(QString coloringChangeDataset, QString coloringReferenceDataset, std::vector<int>& selectedIndices)
 {
 
@@ -2129,7 +2122,6 @@ void createClusterLineChartClusterColors(QString coloringChangeDataset, QString 
         qWarning() << "createClusterLineChartClusterColors: Invalid parameters for PCA cluster colors creation.";
         return;
     }
-
 
     mv::Dataset<Clusters> coloringChangeDatasetFull = mv::data().getDataset<Clusters>(coloringChangeDataset);
     mv::Dataset<Clusters> coloringReferenceDatasetFull = mv::data().getDataset<Clusters>(coloringReferenceDataset);
@@ -2163,12 +2155,10 @@ void createClusterLineChartClusterColors(QString coloringChangeDataset, QString 
                 coloringChangeDatasetFull->addCluster(remappedCluster);
             }
 
-
         }
         mv::events().notifyDatasetDataChanged(coloringChangeDatasetFull);
     
 }
-
 
 void createScatterplotClusterColors(QString coloringDataset, QString colorMapValue, std::vector<int>& selectedIndices, QString pointValuesDataset, int numOfTotalPoints, QString dimensionVal, float minValue, float maxValue)
 {
@@ -2213,7 +2203,6 @@ void createScatterplotClusterColors(QString coloringDataset, QString colorMapVal
         newClusters.append(notSelectedCluster);
     }
 
-
     ColormapTypeValue colormap = getColorMapFromString(colorMapValue);
     std::vector<QString> getdimensionValues = pointValuesDatasetFull->getDimensionNames();
     int dimensionIndex = findDimensionIndexWithFallback(getdimensionValues, dimensionVal);
@@ -2224,7 +2213,7 @@ void createScatterplotClusterColors(QString coloringDataset, QString colorMapVal
 
     std::vector<int> dimensionIndxContainer = { dimensionIndex };
     std::vector<float> geneExpValues(selectedIndices.size() * dimensionIndxContainer.size());
-    pointValuesDatasetFull->populateDataForDimensions(geneExpValues, dimensionIndxContainer, selectedIndices);
+    gradient_surfer::streaming::populateDataForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
 
     // Group indices by unique PCA value
     std::map<float, std::vector<std::seed_seq::result_type>> valueToIndices;
@@ -2364,7 +2353,7 @@ std::pair<float, float> createScatterplotPointColors(QString coloringDataset, QS
             return { 0.0f, 0.0f };
         }
         std::vector<int> dimIdx = { dimensionIndex };
-        pointValuesDatasetFull->populateDataForDimensions(geneExpValues, dimIdx, selectedIndices);
+        gradient_surfer::streaming::populateDataForDimensions(pointValuesDatasetFull, geneExpValues, dimIdx, selectedIndices);
     }
 
     if (geneExpValues.size() != selectedIndices.size()) {
@@ -2398,7 +2387,6 @@ std::pair<float, float> createScatterplotPointColors(QString coloringDataset, QS
             qWarning() << "Index out of bounds in selectedIndices:" << idx;
         }
     }
-
 
     _isOpacityEqual =
         (std::abs(lowOpacityValue - highOpacityValue) < 1e-6f) ||
@@ -2458,8 +2446,6 @@ void colormapChangeScatterplot(QString scatterplotName, QString colormapValue)
             qCritical() << "Scatterplot plugin not found with name:" << scatterplotName;
         }
     }
-
-
 
 }
 void colormapChangeLinePlot(QString linePlotName, QString colorMapStringValue)
@@ -2582,7 +2568,6 @@ void rangeChangeScatterPlot(QString scatterplotName, float minValue, float maxVa
                 {
                     pluginfound = true;
 
-    
                     auto maxRangeAction = findActionByPath<DecimalAction>(plugin, "Settings/Coloring/1D Color map/Range/Maximum");
                     auto minRangeAction = findActionByPath<DecimalAction>(plugin, "Settings/Coloring/1D Color map/Range/Minimum");
                     if (maxRangeAction && minRangeAction)
@@ -2594,8 +2579,6 @@ void rangeChangeScatterPlot(QString scatterplotName, float minValue, float maxVa
                     {
                         qCritical() << "Color map range actions not found in plugin:" << plugin->getGuiName();
                     }
-                        
-
 
                     break;
                 }
@@ -2606,8 +2589,6 @@ void rangeChangeScatterPlot(QString scatterplotName, float minValue, float maxVa
                 qCritical() << "Scatterplot plugin not found with name:" << scatterplotName;
             }
         }
-    
-
 
 }
 

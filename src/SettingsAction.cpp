@@ -1,4 +1,5 @@
 #include "SettingsAction.h"
+#include "QtTooltipKit.h"
 
 #include <iostream>
 #include <set>
@@ -94,6 +95,39 @@ SettingsAction::SettingsAction(GradientSurferPlugin& GradientSurferPlugin) :
     _dataset2OptionsHolder.getScatterplotViewSelectionAction().setToolTip("Scatterplot View Selection 2");
     _dataset2OptionsHolder.getEmbeddingDimensionXAction().setToolTip("Embedding Dimension 2 X");
     _dataset2OptionsHolder.getEmbeddingDimensionYAction().setToolTip("Embedding Dimension 2 Y");
+
+    _dataset1OptionsHolder.getPointDatasetAction().setIconByName("database");
+    qttooltipkit::set(_dataset1OptionsHolder.getPointDatasetAction(), tr("Species 1 point data"),
+        tr("Select the expression or measurement dataset for the first species."));
+    _dataset1OptionsHolder.getClusterDatasetAction().setIconByName("layer-group");
+    qttooltipkit::set(_dataset1OptionsHolder.getClusterDatasetAction(), tr("Species 1 clusters"),
+        tr("Choose the cell or cluster labels used to compare groups in the first species."));
+    _dataset1OptionsHolder.getEmbeddingDatasetAction().setIconByName("project-diagram");
+    qttooltipkit::set(_dataset1OptionsHolder.getEmbeddingDatasetAction(), tr("Species 1 embedding"),
+        tr("Select the embedding used to position points for the first species."));
+    qttooltipkit::set(_dataset1OptionsHolder.getGeneSelectionAction(), tr("Species 1 genes"),
+        tr("Choose the genes included in the expression and correlation analysis for the first species."));
+    qttooltipkit::set(_dataset2OptionsHolder.getPointDatasetAction(), tr("Species 2 point data"),
+        tr("Select the expression or measurement dataset for the second species."));
+    qttooltipkit::set(_dataset2OptionsHolder.getClusterDatasetAction(), tr("Species 2 clusters"),
+        tr("Choose the cell or cluster labels used to compare groups in the second species."));
+    qttooltipkit::set(_dataset2OptionsHolder.getEmbeddingDatasetAction(), tr("Species 2 embedding"),
+        tr("Select the embedding used to position points for the second species."));
+    qttooltipkit::set(_dataset2OptionsHolder.getGeneSelectionAction(), tr("Species 2 genes"),
+        tr("Choose the genes included in the expression and correlation analysis for the second species."));
+    _commonOptionsHolder.getComputeAction().setIconByName("play");
+    qttooltipkit::set(_commonOptionsHolder.getComputeAction(), tr("Compute comparison"),
+        tr("Read the selected point data and calculate the comparison results."));
+    _commonOptionsHolder.getComputePCAAction().setIconByName("chart-scatter");
+    qttooltipkit::set(_commonOptionsHolder.getComputePCAAction(), tr("Compute PCA"),
+        tr("Run principal component analysis for the selected cells and genes."));
+    qttooltipkit::set(_commonOptionsHolder.getShowAdvancedOptions(), tr("Advanced options"),
+        tr("Show additional computation and display controls."));
+    qttooltipkit::set(_customizationOptionsHolder.getSmoothingWindowPercentageAction(), tr("Smoothing window"),
+        tr("Set the fraction of points used to smooth the line plots."));
+    _commonOptionsHolder.getTableSearchBoxAction().setIconByName("search");
+    qttooltipkit::set(_commonOptionsHolder.getTableSearchBoxAction(), tr("Search results"),
+        tr("Filter the result tables by gene name or displayed value."));
 
 
     _commonOptionsHolder.getAutoComputeAction().setToolTip("Auto Compute Action");

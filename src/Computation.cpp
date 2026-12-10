@@ -1,38 +1,66 @@
 #include "Computation.h"
+#include "StreamedPointData.h"
+
 //#include "ComputationUtils.h"
 
 #include <iostream>
+
 #include <set>
+
 #include "GradientSurferPlugin.h"
+
 #include "SettingsAction.h"
+
 #include<string>  
+
 #include <QFileDialog>
+
 #include <QPageLayout>
+
 #include <chrono>
+
 #include <typeinfo>
+
 #include <QJsonDocument>
+
 #include <QJsonObject>
+
 #include <QJsonArray>
+
 #include <QStringList>
+
 #include <QSet>
+
 #include <QJsonValue>
+
 #include <Eigen/Dense>
+
 #include <QColor>
+
 #include "util/StyledIcon.h"
+
 #include <QLabel>
+
 #include <QStatusBar>
+
 #include <QStyledItemDelegate>
+
 #include <QPainter>
+
 #include <QApplication>
+
 #include <QToolTip>
+
 #include <QElapsedTimer>
+
 #include <QDebug>
+
 #include <QVector>
+
 using namespace mv;
 using namespace mv::gui;
 using mv::plugin::AnalysisPlugin;
 using mv::util::StyledIcon;
-
 
 Computation::Computation(GradientSurferPlugin& GradientSurferPlugin, SettingsAction& SettingsAction)
     : WidgetAction(&GradientSurferPlugin, "Computation"),
@@ -131,7 +159,6 @@ void Computation::setupCustomizationOptions()
 
     connect(&_smoothingWindowPercentDebounceTimer, &QTimer::timeout, this, [this]() {
         if (!_projectOpened) return;
-
 
         colorLinePlots();
         });
@@ -577,7 +604,6 @@ void Computation::setupPointDatasetHandlers()
                 
             }
 
-
         }
         else {
             _settingsAction.getCommonOptionsHolder().getClusterDatasetSelectionAction().setOptions({});
@@ -612,7 +638,6 @@ void Computation::setupGeneSelectionHandlers()
     connect(&_settingsAction.getDataset2OptionsHolder().getGeneSelection2Action(), &DimensionPickerAction::currentDimensionIndexChanged,
         this, [updateGeneSelection]() { updateGeneSelection(false); });
 }
-
 
 void Computation::setupEmbeddingDatasetHandlers()
 {
@@ -676,7 +701,6 @@ void Computation::setupEmbeddingDatasetHandlers()
                         }
                         
                     }
-
 
                 }
                 else {
@@ -813,8 +837,6 @@ void Computation::setupEmbeddingDatasetHandlers()
 
                     }
 
-
-
                 }
                 else {
                     _settingsAction.getDataset2OptionsHolder().getClusterDatasetAction().setDatasets({});
@@ -892,8 +914,6 @@ void Computation::setupEmbeddingDatasetHandlers()
     connect(&_settingsAction.getDataset1OptionsHolder().getEmbeddingDatasetAction(), &DatasetPickerAction::currentIndexChanged, this, updateEmbeddingDataset1);
     connect(&_settingsAction.getDataset2OptionsHolder().getEmbeddingDatasetAction(), &DatasetPickerAction::currentIndexChanged, this, updateEmbeddingDataset2);
 
-
-
     connect(&_settingsAction.getCommonOptionsHolder().getComparatorDataset1SelectorAction(), &OptionAction::currentIndexChanged, this, [this]() {
 
         //if (!_projectOpened) return;
@@ -932,7 +952,6 @@ void Computation::setupEmbeddingDatasetHandlers()
                 break;
             }
         }
- 
 
         });
     const auto optionsforembeddingdataset = [this]() {
@@ -962,7 +981,6 @@ void Computation::setupEmbeddingDatasetHandlers()
         //setStatusMessage("M", "Slice names checked", "");
 
         });
-
 
     connect(&_settingsAction.getCommonOptionsHolder().getSliceSelection1Action(), &OptionAction::currentIndexChanged, this, [this]() {
         auto slice1 = _settingsAction.getCommonOptionsHolder().getSliceSelection1Action().getCurrentText();
@@ -1122,7 +1140,6 @@ void Computation::datasetNamesCheck()
         holder.getComparatorDataset2SelectorAction().setCurrentIndex(-1);
         holder.getComparatorDataset2SelectorAction().setDisabled(true);
     }
-
 
     int sliceIndex1 = finalSlices.indexOf(currentSlice1);
     holder.getSliceSelection1Action().setCurrentIndex(sliceIndex1 >= 0 ? sliceIndex1 : (finalSlices.isEmpty() ? -1 : 0));
@@ -1349,8 +1366,6 @@ void Computation::setupColoringHandlers()
 
     connect(&_settingsAction.getCommonOptionsHolder().getSelectionStorageTriggerUpdateAction(), &TriggerAction::triggered, this, [this]() {
 
-        
-             
         QString selectionStorageValue = _settingsAction.getCommonOptionsHolder().getCurrentSelectionStorageAction().getString();
         _settingsAction.getCommonOptionsHolder().getSelectionStorageAction().setString(selectionStorageValue);
         if (selectionStorageValue!=""|| selectionStorageValue!="Not available")
@@ -1366,7 +1381,6 @@ void Computation::setupColoringHandlers()
             _settingsAction.getCommonOptionsHolder().getSelectionStorageTriggerSelectAction().setDisabled(true);
             _settingsAction.getCommonOptionsHolder().getSelectionStorageTriggerSelectAction().setToolTip("Stored indices not available");
         }
-
 
         });
 
@@ -1419,8 +1433,7 @@ void Computation::setupColoringHandlers()
                                 if (pointDatasetAction) {
                                     if (pointDatasetAction->getCurrentDatasetId() == datasetId)
                                     {
-                                        
-                                        
+
                                         auto* angleAction = findActionByPath<DecimalAction>(
                                             plugin, "Settings/Selection/Point Selection/Line angle");
                                         if (angleAction) {
@@ -1430,7 +1443,6 @@ void Computation::setupColoringHandlers()
                                             const auto messageText = QStringLiteral("Stored Selection Applied");
                                             mv::help().addNotification(messageTitle, messageText, StyledIcon("info"));
                                         }
-
 
                                         break;
                                     }
@@ -1442,7 +1454,6 @@ void Computation::setupColoringHandlers()
 
                         }
                     }
-
 
                 }
 
@@ -1707,7 +1718,6 @@ void Computation::clearTables()
     clearTable(_settingsAction.getTableView0Action());
 }
 
-
 bool Computation::hasValidPointDatasets() const
 {
     return _settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().isValid()
@@ -1783,7 +1793,6 @@ void Computation::AutoCompute()
 
         }
 
-
         const auto clusters1 = fullClusterDataset1->getClusters();
         const auto clusters2 = fullClusterDataset2->getClusters();
 
@@ -1817,7 +1826,6 @@ void Computation::AutoCompute()
             return;
 
         }
-
 
         if (filtIndxs.empty()) {
             setStatusMessage("E", "No points selected for correlation computation after filtering by clusters", "");
@@ -1858,7 +1866,6 @@ void Computation::AutoCompute()
             return;
 
         }
-
 
         if (_filteredSelectionIndices.size() < 2) {
             setStatusMessage("E", "Not enough points selected for correlation computation", "");
@@ -1958,7 +1965,6 @@ void Computation::AutoCompute()
         const auto& dimensionNames2 = pointDataset2->getDimensionNames();
         std::vector<int> columnIndices2(noOfDimensions2);
         std::iota(columnIndices2.begin(), columnIndices2.end(), 0);
-
 
         if (_selectionDataset == 1)
         {
@@ -2160,7 +2166,6 @@ void Computation::setStatusMessage(const QString& status, const QString& message
         enableOptions();
     }
 
-
     auto* statusHolder = &_settingsAction.getCommonOptionsHolder();
     if (!statusHolder) {
         qWarning() << "StatusHolder is null in setStatusMessage";
@@ -2206,7 +2211,6 @@ void Computation::setStatusMessage(const QString& status, const QString& message
 
 }
 
-
 bool Computation::validateAndRetrieveDatasets(mv::Dataset<Clusters>& fullClusterDataset1, mv::Dataset<Clusters>& fullClusterDataset2, int& xEmbeddingIndex, int& yEmbeddingIndex, std::vector<int>& selectedIndices, QString& scatterplotViewName,  int& topNRows,int& bottomNRows )
 {
 
@@ -2221,7 +2225,6 @@ bool Computation::validateAndRetrieveDatasets(mv::Dataset<Clusters>& fullCluster
     auto pointDataset1 = mv::data().getDataset<Points>(_settingsAction.getDataset1OptionsHolder().getPointDatasetAction().getCurrentDataset().getDatasetId());
     auto pointDataset2 = mv::data().getDataset<Points>(_settingsAction.getDataset2OptionsHolder().getPointDatasetAction().getCurrentDataset().getDatasetId());
 
-
     if (!_embeddingDataset1.isValid() || !pointDataset1.isValid() || !pointDataset2.isValid() || !fullClusterDataset1.isValid() || !fullClusterDataset2.isValid()) {
         qWarning() << "Invalid datasets";
         setStatusMessage("E", "Error occured during dataset creation", "");
@@ -2235,7 +2238,6 @@ bool Computation::validateAndRetrieveDatasets(mv::Dataset<Clusters>& fullCluster
         setStatusMessage("E", "No embedding dataset dimensions selected", "");
         return false;
     }
-
 
     {
         std::vector < std::seed_seq::result_type> indices;
@@ -2310,10 +2312,8 @@ bool Computation::validateAndRetrieveDatasets(mv::Dataset<Clusters>& fullCluster
     }
     //qWarning() << "Selected indices size:" << selectedIndices.size() << "xEmbeddingIndex:" << xEmbeddingIndex << "yEmbeddingIndex:" << yEmbeddingIndex << "scatterplotViewName:" << scatterplotViewName << "bottomNRows:" << bottomNRows << "topNRows:" << topNRows;
 
-
     return true;
 }
-
 
 bool Computation::createDatasetsIfNeeded()
 {
@@ -2419,7 +2419,6 @@ bool Computation::createDatasetsIfNeeded()
             return false;
         }
 
-
     }
     if (!_pcaCommonGenesDataset2.isValid()) {
         _pcaCommonGenesDataset2 = mv::data().createDerivedDataset("PCA Dataset 2", _selectedGenePointDataset2);
@@ -2435,7 +2434,6 @@ bool Computation::createDatasetsIfNeeded()
             return false;
         }
 
-
     }
 
     if (!_rotatedSelectedEmbeddingDataset.isValid() || !_selectedGenePointDataset1.isValid() || !_lineChartPointDataset1.isValid()||!_lineChartClusterColoringDataset1.isValid() || !_selectedGenePointDataset2.isValid() || !_selectedCellPointDataset.isValid() || !_scatterplotClusterColoringDataset1.isValid() || !_scatterplotClusterColoringDataset2.isValid() || !_scatterplotPointColoringDataset1.isValid() || !_scatterplotPointColoringDataset2.isValid() || !_pcaSelectedEmbeddingDataset.isValid() || !_pcaCommonGenesDataset1.isValid() || !_pcaCommonGenesDataset2.isValid()||!_scatterplotPointOpacityDataset1.isValid() || !_scatterplotPointOpacityDataset2.isValid()) {
@@ -2447,12 +2445,10 @@ bool Computation::createDatasetsIfNeeded()
     return true;
 }
 
-
 void Computation::updateClusterOptions()
 {
 
     QSet<QString> clusterNames1, clusterNames2;
-
 
     if (_settingsAction.getDataset1OptionsHolder().getClusterDatasetAction().getCurrentDataset().isValid())
     {
@@ -2463,7 +2459,6 @@ void Computation::updateClusterOptions()
         for (const auto& cluster : clusters1)
             clusterNames1.insert(cluster.getName());
     }
-
 
     if (_settingsAction.getDataset2OptionsHolder().getClusterDatasetAction().getCurrentDataset().isValid())
     {
@@ -2502,7 +2497,6 @@ void Computation::updateClusterOptions()
         clusterSelectionAction.setSelectedOptions(_selectedClusterNamesList);
     }
 
-    
 }
 
 void Computation::processAfterPCAComplete()
@@ -2718,8 +2712,8 @@ void Computation::processAfterPCAComplete()
             std::vector<int> geneIDVector1{ geneId1 };
             std::vector<int> geneIDVector2{ geneId2 };
 
-            pointDataset1->populateDataForDimensions(genePointVector1, geneIDVector1, _selectedClusterIndices1);
-            pointDataset2->populateDataForDimensions(genePointVector2, geneIDVector2, _selectedClusterIndices2);
+            gradient_surfer::streaming::populateDataForDimensions(pointDataset1, genePointVector1, geneIDVector1, _selectedClusterIndices1);
+            gradient_surfer::streaming::populateDataForDimensions(pointDataset2, genePointVector2, geneIDVector2, _selectedClusterIndices2);
 
             for (int j = 0; j < nComps; ++j) {
                 float loadingVal = loadings[j];
@@ -2737,11 +2731,9 @@ void Computation::processAfterPCAComplete()
         _pcaCommonGenesDataset2->setData(finalGenePCSimVector2.data(), numPointsReduced2, nComps);
         mv::events().notifyDatasetDataChanged(_pcaCommonGenesDataset2);
 
-        
     }
     processAfterPCADatasetsPopulated();
 }
-
 
 void Computation::coorelationScoresForPCs()
 {
@@ -2871,7 +2863,6 @@ void Computation::processAfterPCADatasetsPopulated()
 
     int numDimsForColoring = _settingsAction.getCommonOptionsHolder().getPcaDimensionForColoringAction().getNumberOfDimensions();
 
-
     if(_pcaCommonGenesDataset1.isValid() && _pcaCommonGenesDataset2.isValid() && numDimsForColoring > 0) {
 
         if (_pcaCommonGenesDataset1->getNumDimensions() != numDimsForColoring || _pcaCommonGenesDataset2->getNumDimensions() != numDimsForColoring) {
@@ -2880,7 +2871,6 @@ void Computation::processAfterPCADatasetsPopulated()
             return;
         }
 
-        
         std::vector<QString> dimensionNamesPC;
         dimensionNamesPC.reserve(numDimsForColoring);
         for (int i = 0; i < numDimsForColoring; ++i) {
@@ -2894,7 +2884,6 @@ void Computation::processAfterPCADatasetsPopulated()
             return;
         }
 
-
         // Set PCA common genes datasets
         //qCritical() << "Error Identified here:";
         _pcaCommonGenesDataset1->setDimensionNames(dimensionNamesPC);
@@ -2903,8 +2892,6 @@ void Computation::processAfterPCADatasetsPopulated()
         _pcaCommonGenesDataset2->setDimensionNames(dimensionNamesPC);
         mv::events().notifyDatasetDataChanged(_pcaCommonGenesDataset2);
     }
-
-
 
     if (numDimsForColoring > 0) {
         //_settingsAction.getCommonOptionsHolder().getPcaDimensionForColoringAction().setCurrentDimensionIndex(0);
@@ -2921,7 +2908,6 @@ void Computation::processAfterPCADatasetsPopulated()
         correlationAfterPCA();
     }
 }
-
 
 void Computation::correlationAfterPCA()
 {
@@ -2944,7 +2930,6 @@ void Computation::correlationAfterPCA()
     }
 
     int selectedPCDimension = _settingsAction.getCommonOptionsHolder().getPcaDimensionForColoringAction().getCurrentDimensionIndex();
-
 
     if (selectedPCDimension < 0)
     {
@@ -3024,7 +3009,6 @@ void Computation::correlationAfterPCA()
     setupTableModelAndSelection(_settingsAction.getTableView2Action(), _geneCorrValues2, _settingsAction.getDataset2OptionsHolder().getGeneSelectionAction(), _settingsAction.getTableView0Action(), _settingsAction.getTableView1Action(), _settingsAction.getDataset1OptionsHolder().getGeneSelectionAction(),false);
     setupTableModelAndSelection(_settingsAction.getTableView1Action(), _geneCorrValues1, _settingsAction.getDataset1OptionsHolder().getGeneSelectionAction(), _settingsAction.getTableView0Action(), _settingsAction.getTableView2Action(), _settingsAction.getDataset2OptionsHolder().getGeneSelectionAction(),false);
     //selectFirstRow(_settingsAction.getTableView2Action());
-    
 
     setStatusMessage("C", "Correlation between genes and PC completed", "#28a745");
     colorLinePlots();
@@ -3037,7 +3021,6 @@ bool Computation::getRotationAngle(const QString& scatterplotViewName, float& ro
         setStatusMessage("E", "Scatterplot view factory not found", "");
         return false;
     }
-
 
     for (auto plugin : mv::plugins().getPluginsByFactory(scatterplotViewFactory)) {
         if (plugin->getGuiName() == scatterplotViewName) {
@@ -3070,11 +3053,10 @@ bool Computation::populateEmbeddingCoordinates(int xEmbeddingIndex, int yEmbeddi
     const size_t numPoints = _filteredSelectionIndices.size();
     XYCoordinates.resize(numPoints * 2);
 
-
     int embeddingIndices[2] = { xEmbeddingIndex, yEmbeddingIndex };
     if (_selectionDataset == 1)
     {
-        _embeddingDataset1->populateDataForDimensions(
+        gradient_surfer::streaming::populateDataForDimensions(_embeddingDataset1,
             XYCoordinates,
             std::vector<int>(embeddingIndices, embeddingIndices + 2),
             _filteredSelectionIndices
@@ -3082,7 +3064,7 @@ bool Computation::populateEmbeddingCoordinates(int xEmbeddingIndex, int yEmbeddi
     }
     else if (_selectionDataset == 2)
     {
-        _embeddingDataset2->populateDataForDimensions(
+        gradient_surfer::streaming::populateDataForDimensions(_embeddingDataset2,
             XYCoordinates,
             std::vector<int>(embeddingIndices, embeddingIndices + 2),
             _filteredSelectionIndices
@@ -3094,8 +3076,6 @@ bool Computation::populateEmbeddingCoordinates(int xEmbeddingIndex, int yEmbeddi
         return false;
 
     }
-
-
 
     return true;
 }
@@ -3120,14 +3100,12 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
         return false;
     }
 
-
     const size_t numCells = _filteredSelectionIndices.size();
     const size_t numGenes = columnIndices.size();
     std::vector<float> cellbygenematrix(numCells * numGenes);
 
-
     try {
-        fullNormalizedPointDataset->populateDataForDimensions(cellbygenematrix, columnIndices, _filteredSelectionIndices);
+        gradient_surfer::streaming::populateDataForDimensions(fullNormalizedPointDataset, cellbygenematrix, columnIndices, _filteredSelectionIndices);
     }
     catch (const std::exception& ex) {
         qWarning() << "Exception in populateDataForDimensions:" << ex.what();
@@ -3147,9 +3125,7 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
     //qInfo() << "Current Low Value:" << minValue;
     //qInfo() << "Current High Value:" << maxValue;
 
-
         //_settingsAction.getCommonOptionsHolder().getExpressionLowerColoringRangeAction().setValue((minValue));
-
 
         //_settingsAction.getCommonOptionsHolder().getExpressionUpperColoringRangeAction().setValue((maxValue));
 
@@ -3161,7 +3137,6 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
     _rotatedSelectedEmbeddingDataset->setData(rotatedXYCordinates.data(), static_cast<int>(numCells), 2);
     _rotatedSelectedEmbeddingDataset->setDimensionNames({ QStringLiteral("X"), QStringLiteral("Y") });
     mv::events().notifyDatasetDataChanged(_rotatedSelectedEmbeddingDataset);
-
 
     std::vector<QString> dimensionNamesWithYCoords = { QStringLiteral("Empty") };
     dimensionNamesWithYCoords.push_back("Rotated Y Coordinates");
@@ -3176,7 +3151,7 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
         float sum = 0.0f;
         if (numGenes > 0) {
             for (size_t iG = 0; iG < numGenes; ++iG) {
-                sum += _selectedCellPointDataset->getValueAt(iC * numGenes + iG);
+                sum += cellbygenematrix[iC * numGenes + iG];
             }
             meanAllGenes[iC] = sum / static_cast<float>(numGenes);
         }
@@ -3186,7 +3161,6 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
     }
 
     std::vector<float> linechartdata(numCells * (4 + numGenes));
-
 
     for (size_t i = 0; i < numCells; ++i) {
         // Zero column: blank values
@@ -3202,7 +3176,6 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
             linechartdata[i * (4 + numGenes) + 4 + j] = cellbygenematrix[i * numGenes + j];
         }
     }
-
 
     _lineChartPointDataset1->setData(linechartdata.data(), static_cast<int>(numCells), noOfDimensions + 4);
 
@@ -3364,18 +3337,17 @@ bool Computation::setupAndTriggerPCA()
         // Prepare cell indices
         std::vector<int> cellIndices0(_filteredSelectionIndices.begin(), _filteredSelectionIndices.end());
 
-
         // Prepare data matrices
         cellByGeneMatrix0.resize(numCells0 * numDimsOfInterest);
         try {
             
             if (_selectionDataset == 1)
             {
-                pointDataset1->populateDataForDimensions(cellByGeneMatrix0, geneDataset0, cellIndices0);
+                gradient_surfer::streaming::populateDataForDimensions(pointDataset1, cellByGeneMatrix0, geneDataset0, cellIndices0);
             }
             else if (_selectionDataset == 2)
             {
-                pointDataset2->populateDataForDimensions(cellByGeneMatrix0, geneDataset0, cellIndices0);
+                gradient_surfer::streaming::populateDataForDimensions(pointDataset2, cellByGeneMatrix0, geneDataset0, cellIndices0);
             }
             else
             {
@@ -3393,7 +3365,6 @@ bool Computation::setupAndTriggerPCA()
             auto [minVal, maxVal] = minMax(cellByGeneMatrix0);
             qInfo() << "PCA cellByGeneMatrix0 min:" << minVal << "max:" << maxVal;
         }*/
-   
 
     std::vector<float> cellByGeneMatrix2(numAllFilteredCells2 * numDimsOfInterest, 0.0f);
     std::vector<float> cellByGeneMatrix1(numAllFilteredCells1 * numDimsOfInterest, 0.0f);
@@ -3411,8 +3382,8 @@ bool Computation::setupAndTriggerPCA()
     }
 
     try {
-        pointDataset2->populateDataForDimensions(cellByGeneMatrix2, geneDataset2, _selectedClusterIndices2);
-        pointDataset1->populateDataForDimensions(cellByGeneMatrix1, geneDataset1, _selectedClusterIndices1);
+        gradient_surfer::streaming::populateDataForDimensions(pointDataset2, cellByGeneMatrix2, geneDataset2, _selectedClusterIndices2);
+        gradient_surfer::streaming::populateDataForDimensions(pointDataset1, cellByGeneMatrix1, geneDataset1, _selectedClusterIndices1);
     }
     catch (const std::exception& ex) {
         qWarning() << "Exception in populateDataForDimensions:" << ex.what();
@@ -3451,13 +3422,12 @@ bool Computation::setupAndTriggerPCA()
         int numOfGenes = static_cast<int>(_geneOfInterestIndices0.size());
         std::vector<float> expDataSelectedCellGene(numRowsLine* numOfGenes, 0.0f);
 
-
         if (_selectionDataset == 1)
         {
             if (pointDataset1.isValid()) {
 
                 try {
-                    pointDataset1->populateDataForDimensions(
+                    gradient_surfer::streaming::populateDataForDimensions(pointDataset1,
                         expDataSelectedCellGene, _geneOfInterestIndices0, _filteredSelectionIndices);
                 }
                 catch (const std::exception& ex) {
@@ -3472,7 +3442,7 @@ bool Computation::setupAndTriggerPCA()
             if (pointDataset1.isValid()) {
 
                 try {
-                    pointDataset2->populateDataForDimensions(
+                    gradient_surfer::streaming::populateDataForDimensions(pointDataset2,
                         expDataSelectedCellGene, _geneOfInterestIndices0, _filteredSelectionIndices);
                 }
                 catch (const std::exception& ex) {
@@ -3504,7 +3474,6 @@ bool Computation::setupAndTriggerPCA()
             events().notifyDatasetDataChanged(_lineChartPointDataset1);
         
     }
-
 
     disconnect(&_pcaCommonGenesDataset1, &Dataset<Points>::dataChanged, this, nullptr);
     disconnect(&_pcaCommonGenesDataset2, &Dataset<Points>::dataChanged, this, nullptr);
@@ -3568,7 +3537,6 @@ bool Computation::setupAndTriggerPCA()
         componentsAction2->setMaximum(numOfIntGenes);
         componentsAction2->setValue(numOfIntGenes);
 
-
         auto startAction1 = dynamic_cast<TriggerAction*>(_pcaCommonGenesDataset1->findChildByPath("PCA/Start analysis"));
         auto startAction2 = dynamic_cast<TriggerAction*>(_pcaCommonGenesDataset2->findChildByPath("PCA/Start analysis"));
         if (startAction1) {
@@ -3604,8 +3572,6 @@ bool Computation::setupAndTriggerPCA()
     return true;
 }
 
-
-
 void Computation::setSelectionAndAutoCompute()
 {
     if (!_projectOpened)
@@ -3639,7 +3605,6 @@ void Computation::enableOptions()
         }
     }
 
-
     _settingsAction.getCommonOptionsHolder().setDisabled(false);
     _settingsAction.getDataset1OptionsHolder().setDisabled(false);
     _settingsAction.getDataset2OptionsHolder().setDisabled(false);
@@ -3663,14 +3628,12 @@ void Computation::disableOptions()
         _foregroundTask.setRunningIndeterminate();
     }
 
-
     _settingsAction.getCommonOptionsHolder().setDisabled(true);
     _settingsAction.getDataset1OptionsHolder().setDisabled(true);
     _settingsAction.getDataset2OptionsHolder().setDisabled(true);
     QApplication::processEvents();
     _optionsDisabled = true;
 }
-
 
 void Computation::findCommonGenes()
 {
@@ -3705,8 +3668,6 @@ void Computation::findCommonGenes()
     bottomNRowsAction.setValue(std::min(bottomValue, maxRankLimit));
 
 }
-
-
 
 void Computation::colorLinePlots()
 {
@@ -3925,7 +3886,6 @@ void Computation::colorScatterPlots()
         return;
     }
 
-
     if (!_embeddingDataset1.isValid() || !_embeddingDataset2.isValid()) {
         setStatusMessage("E", "No valid embedding datasets", "");
         _isColoringScatterplots = false;
@@ -3989,7 +3949,6 @@ void Computation::colorScatterPlots()
         _isColoringScatterplots = false;
         return;
     }
-    
 
     // Non-selection mode: color by point coloring datasets
     if (!_scatterplotPointColoringDataset1.isValid() || !_scatterplotPointColoringDataset2.isValid()) {
