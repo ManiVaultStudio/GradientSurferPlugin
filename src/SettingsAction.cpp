@@ -546,7 +546,6 @@ inline SettingsAction::CommonOptionsHolder::CommonOptionsHolder(SettingsAction& 
     _statusMessageAction(this, "Status"),
     _statusBarActionWidget(new StatusBarAction(this, "Status Bar")),
     _tableSearchBoxAction(this, "Search"),
-    //_colorAllCellsWithExpressionAction(this, "Color All Cells"),
     _independentSelectionAction(this, "Independent Selection"),
     _selectionStorageAction(this, "Saved Selection Values"),
     _currentSelectionStorageAction(this, "Current Selection Values"),
