@@ -2025,7 +2025,6 @@ void createLineChartClusterColors(QString coloringDataset, QString colorMapValue
 
     // Clear previous clusters in the PCA coloring dataset
     coloringDatasetFull->getClusters() = QVector<Cluster>();
-    //events().notifyDatasetDataChanged(coloringDatasetFull);
     QVector<Cluster> newClusters;
 
     std::map<float, std::vector<std::seed_seq::result_type>> valueToIndices;
@@ -2093,7 +2092,6 @@ void createClusterLineChartClusterColors(QString coloringChangeDataset, QString 
 
     // Clear previous clusters in the PCA coloring dataset
     coloringChangeDatasetFull->getClusters() = QVector<Cluster>();
-    //events().notifyDatasetDataChanged(coloringChangeDatasetFull);
 
         auto clusters = coloringReferenceDatasetFull->getClusters();
         for (const auto& cluster : clusters)

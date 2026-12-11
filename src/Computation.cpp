@@ -64,8 +64,7 @@ using mv::util::StyledIcon;
 Computation::Computation(GradientSurferPlugin& GradientSurferPlugin, SettingsAction& SettingsAction)
     : WidgetAction(&GradientSurferPlugin, "Computation"),
     _viewerPlugin(GradientSurferPlugin),
-    _settingsAction(SettingsAction),
-    _foregroundTask(this, "Computing", mv::Task::Status::Undefined)
+    _settingsAction(SettingsAction)
 {
     initializeState();
     setupDebounceTimers();
@@ -385,13 +384,11 @@ void Computation::initializeState()
         _projectOpened = false;
         connect(&mv::projects(), &AbstractProjectManager::projectOpened, this, [this]() {
             _projectOpened = true;
-            _taskDisable = true;
             colorScatterPlots();
             clearTables();
             clearLinePlots();
             findCommonGenes();
             datasetNamesCheck();
-            _taskDisable = false;
             setStatusMessage("C", "Project opened", "");
             });
     }
@@ -2023,8 +2020,6 @@ void Computation::AutoCompute()
             ManualCompute();
         }
 
-        _foregroundTask.setProgress(1.0f, "This is a test!");
-        _foregroundTask.setFinished();
     }
     catch (const std::exception& ex)
     {
@@ -2986,19 +2981,6 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
         return false;
     }
 
-    //TODO TEST START
-    //float currentLowVal1 = _settingsAction.getDataset1OptionsHolder().getExpressionLowerColoringRangeAction().getValue();
-    //float currentHighVal1 = _settingsAction.getDataset1OptionsHolder().getExpressionUpperColoringRangeAction().getValue();
-    //float currentLowVal2 = _settingsAction.getDataset2OptionsHolder().getExpressionLowerColoringRangeAction().getValue();
-    //float currentHighVal2 = _settingsAction.getDataset2OptionsHolder().getExpressionUpperColoringRangeAction().getValue();
-
-    //float minValue = *std::min_element(cellbygenematrix.begin(), cellbygenematrix.end());
-    //float maxValue = *std::max_element(cellbygenematrix.begin(), cellbygenematrix.end());
-
-
-
-
-    //TODO TEST END
     _selectedCellPointDataset->setData(cellbygenematrix.data(), static_cast<int>(numCells), noOfDimensions);
     _selectedCellPointDataset->setDimensionNames(dimensionNames);
     mv::events().notifyDatasetDataChanged(_selectedCellPointDataset);
@@ -3436,15 +3418,6 @@ void Computation::enableOptions()
 {
     if (!_projectOpened || !_optionsDisabled)
         return;
-    if (!_taskDisable && 0)
-    {
-        if (_foregroundTask.isRunning())
-        {
-            _foregroundTask.setFinished();
-            _foregroundTask.setUndefined();
-        }
-    }
-
     _settingsAction.getCommonOptionsHolder().setDisabled(false);
     _settingsAction.getDataset1OptionsHolder().setDisabled(false);
     _settingsAction.getDataset2OptionsHolder().setDisabled(false);
@@ -3456,16 +3429,6 @@ void Computation::disableOptions()
 {
     if (!_projectOpened || _optionsDisabled)
         return;
-
-    if (!_taskDisable && 0)
-    {
-        if (_foregroundTask.isRunning()) {
-            _foregroundTask.setFinished();
-            _foregroundTask.setUndefined();
-        }
-        _foregroundTask.setProgressDescription("Computation in progress. Please wait.");
-        _foregroundTask.setRunningIndeterminate();
-    }
 
     _settingsAction.getCommonOptionsHolder().setDisabled(true);
     _settingsAction.getDataset1OptionsHolder().setDisabled(true);
