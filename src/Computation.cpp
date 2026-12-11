@@ -1280,30 +1280,9 @@ void Computation::setupColoringHandlers()
     connect(&_settingsAction.getCustomizationOptionsHolder().getHighRangeColoringPercentileAction(), &DecimalAction::valueChanged, this, changePercentileValue);
 
     // Selection mode toggle handler
-   /* connect(&_settingsAction.getCommonOptionsHolder().getSelectionModeAction(), &ToggleAction::toggled, this, [this]() {
-        if (_blockToggle) return;
 
-        if (_settingsAction.getCommonOptionsHolder().getSelectionModeAction().isChecked()) {
-            ScopedBlocker blocker(_blockToggle);
-            _settingsAction.getCommonOptionsHolder().getPcaColoringAction().setChecked(false);
-            _settingsAction.getDataset1OptionsHolder().getGeneSelectionAction().setCurrentDimensionIndex(-1);
-            deselectAllRows(_settingsAction.getTableView0Action());
-            deselectAllRows(_settingsAction.getTableView2Action());
-            deselectAllRows(_settingsAction.getTableView1Action());
-        }
-        else {
-            ScopedBlocker blocker(_blockToggle);
-            _settingsAction.getCommonOptionsHolder().getPcaColoringAction().setChecked(false);
-            selectFirstRow(_settingsAction.getTableView0Action());
-        }
-        _colorUpdateDebounceTimer.start(200);
-        });
-    */
     // Color all cells with expression handler
-    /*connect(&_settingsAction.getCommonOptionsHolder().getColorAllCellsWithExpressionAction(), &ToggleAction::toggled, this, [this]() {
-        if (_blockToggle) return;
-        _colorUpdateDebounceTimer.start(200);
-        });*/
+
 
     // PCA dimension for coloring handler
     connect(&_settingsAction.getCommonOptionsHolder().getPcaDimensionForColoringAction(), &DimensionPickerAction::currentDimensionIndexChanged, this, [this]() {
@@ -1327,14 +1306,8 @@ void Computation::setupColoringHandlers()
         mv::help().addNotification(messageTitle, messageText, StyledIcon("info"));
         });
 
-    /*connect(&_settingsAction.getCommonOptionsHolder().getCurrentSelectionStorageAction(), &StringAction::stringChanged, this, [this]() {
-                const auto messageTitle = QStringLiteral("Gradient Surfer Info");
-        const auto messageText = QStringLiteral("Selection stored");
-        mv::help().addNotification(messageTitle, messageText, StyledIcon("info"));
-        });*/
-    /*connect(&_settingsAction.getCommonOptionsHolder().getSelectionStorageStatusAction(), &StringAction::stringChanged, this, [this]() {
 
-        });*/
+
 
     connect(&_settingsAction.getCommonOptionsHolder().getSelectionStorageTriggerUpdateAction(), &TriggerAction::triggered, this, [this]() {
 
@@ -1907,17 +1880,7 @@ void Computation::AutoCompute()
         }
         _settingsAction.getCommonOptionsHolder().getCurrentSelectionStorageAction().setString(currentSelectionString);
         ///mv::help().addNotification(messageTitle, messageText, StyledIcon("info"));
-        /*
-        std::vector<int> sortedCellIndices;
-        try {
-            sortedCellIndices = getSortedCellIndices(yCoordinates);
-        }
-        catch (const std::exception& ex) {
-            qWarning() << "Exception in getSortedCellIndices:" << ex.what();
-            setStatusMessage("E", "Error occurred during sorting indices", "");
-            return;
-        }
-        */
+
         // Prepare for dataset population
         int noOfDimensions1 = pointDataset1->getNumDimensions();
         const auto& dimensionNames1 = pointDataset1->getDimensionNames();
@@ -2999,7 +2962,7 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
         !_lineChartClusterColoringDataset1.isValid() ||
         !_selectedGenePointDataset1.isValid() ||
         !_selectedGenePointDataset2.isValid() ||
-        /*!_selectedEmbeddingDataset.isValid() ||*/
+
         !fullNormalizedPointDataset.isValid() ||
         _filteredSelectionIndices.empty() ||
         columnIndices.empty() ||
@@ -3204,24 +3167,7 @@ bool Computation::setupAndTriggerPCA()
         setStatusMessage("E", "Gene datasets sizes mismatch", "");
         return false;
     }
-   /* qInfo() << _geneOfInterestIndices0.size() << "genes of interest selected for PCA computation" << _geneOfInterestIndices1.size() << "genes of interest selected for PCA computation in dataset 1" << _geneOfInterestIndices2.size() << "genes of interest selected for PCA computation in dataset 2";
-    qInfo() << geneDataset0.size() << "genes of interest in dataset 0" << geneDataset1.size() << "genes of interest in dataset 1" << geneDataset2.size() << "genes of interest in dataset 2";
-    //get min max values of _geneOfInterestIndices0 _geneOfInterestIndices1 _geneOfInterestIndices2 and geneDataset0 geneDataset1 geneDataset2 in qinfo
-    auto minmax_vec = [](const std::vector<int>& v) -> std::pair<int, int> {
-        if (v.empty()) return { 0, 0 };
-        auto [minIt, maxIt] = std::minmax_element(v.begin(), v.end());
-        return { *minIt, *maxIt };
-        };
-    auto print_minmax = [minmax_vec](const QString& name, const std::vector<int>& v) {
-        auto [minVal, maxVal] = minmax_vec(v);
-        qInfo() << name << "min:" << minVal << "max:" << maxVal;
-        };
-    print_minmax("_geneOfInterestIndices0", _geneOfInterestIndices0);
-    print_minmax("_geneOfInterestIndices1", _geneOfInterestIndices1);
-    print_minmax("_geneOfInterestIndices2", _geneOfInterestIndices2);
-    print_minmax("geneDataset0", geneDataset0);
-    print_minmax("geneDataset1", geneDataset1);
-    print_minmax("geneDataset2", geneDataset2);*/
+
     if (dimensionNamesOfInterest.empty()) {
         qWarning() << "No common genes found between datasets";
         setStatusMessage("E", "No common genes found between datasets", "");
