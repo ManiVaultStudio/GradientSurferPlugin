@@ -4,7 +4,7 @@
 #include <iostream>
 #include <set>
 #include "GradientSurferPlugin.h"
-#include<string>  
+#include<string>
 #include <QFileDialog>
 #include <QPageLayout>
 #include <chrono>
@@ -47,14 +47,8 @@ SettingsAction::SettingsAction(GradientSurferPlugin& GradientSurferPlugin) :
     _dataset2OptionsHolder.getScatterplotViewSelectionAction().setSerializationName("GradientSurfer:ScatterplotViewSelection2");
     _dataset2OptionsHolder.getEmbeddingDimensionXAction().setSerializationName("GradientSurfer:EmbeddingDimension2X");
     _dataset2OptionsHolder.getEmbeddingDimensionYAction().setSerializationName("GradientSurfer:EmbeddingDimension2Y");
-    //_commonOptionsHolder.getClusterValueSelectionAction().setSerializationName("GradientSurfer:ClusterSelection");
-    //_commonOptionsHolder.getClusterDatasetSelectionAction().setSerializationName("GradientSurfer:ClusterDatasetSelection");
-   //_commonOptionsHolder.getComparatorDataset1SelectorAction().setSerializationName("GradientSurfer:ComparatorDataset1Selector");
-    //_commonOptionsHolder.getComparatorDataset2SelectorAction().setSerializationName("GradientSurfer:ComparatorDataset2Selector");
     _commonOptionsHolder.getDefaultDatasetNamesAction().setSerializationName("GradientSurfer:DefaultDatasetNames");
     _commonOptionsHolder.getDefaultSliceNamesAction().setSerializationName("GradientSurfer:DefaultSliceNames");
-    //_commonOptionsHolder.getShowAdvancedOptions().setSerializationName("GradientSurfer:ShowAdvancedOptions");
-    //_commonOptionsHolder.getSliceSelectionAction().setSerializationName("GradientSurfer:SliceSelection");
 
 
     _dataset1OptionsHolder.getClusterDatasetAction().setToolTip("Cluster Dataset");
@@ -72,7 +66,6 @@ SettingsAction::SettingsAction(GradientSurferPlugin& GradientSurferPlugin) :
     _customizationOptionsHolder.getFocusSelectionAction().setToolTip("Focus Selection Action");
     _commonOptionsHolder.getShowAdvancedOptions().setToolTip("Show Advanced Options Action");
     _customizationOptionsHolder.getHidePointSelectionOutlineAction().setToolTip("Hide Point Selection Outline Action");
-    //_commonOptionsHolder.getColorAllCellsWithExpressionAction().setToolTip("Color All Cells With Expression Action");
     _commonOptionsHolder.getTableSearchBoxAction().setToolTip("Table Search Box Action");
     _commonOptionsHolder.getSelectionStorageAction().setToolTip("Selection Storage Action");
     _commonOptionsHolder.getSelectionStorageTriggerUpdateAction().setToolTip("Update current selection to selection storage");
@@ -133,20 +126,16 @@ SettingsAction::SettingsAction(GradientSurferPlugin& GradientSurferPlugin) :
     _commonOptionsHolder.getAutoComputeAction().setToolTip("Auto Compute Action");
 
     _commonOptionsHolder.getPcaColoringAction().setToolTip("PCA Coloring Action");
-   // _commonOptionsHolder.getSelectionModeAction().setToolTip("Selection Mode Action");
-  //  _commonOptionsHolder.getDualPCAColoringAction().setToolTip("PCA Dual Coloring Action");
     _commonOptionsHolder.getPcaDimensionForColoringAction().setToolTip("PCA Dimension Selection Action");
     _commonOptionsHolder.getCorrelationCalculationTypeAction().setToolTip("Correlation Calculation Type Action");
 
     _commonOptionsHolder.getAutoComputeAction().setChecked(true);
 
     _commonOptionsHolder.getPcaColoringAction().setChecked(false);
-    //_commonOptionsHolder.getSelectionModeAction().setChecked(true);
 
     _customizationOptionsHolder.getFocusSelectionAction().setChecked(false);
     _commonOptionsHolder.getShowAdvancedOptions().setChecked(false);
     _customizationOptionsHolder.getHidePointSelectionOutlineAction().setChecked(false);
-    //_commonOptionsHolder.getColorAllCellsWithExpressionAction().setChecked(false);
 
 
     //exp
@@ -232,19 +221,13 @@ SettingsAction::SettingsAction(GradientSurferPlugin& GradientSurferPlugin) :
     _commonOptionsHolder.getAutoComputeAction().setDefaultWidgetFlags(ToggleAction::CheckBox);
 
     _commonOptionsHolder.getPcaColoringAction().setDefaultWidgetFlags(ToggleAction::CheckBox);
-    //_commonOptionsHolder.getSelectionModeAction().setDefaultWidgetFlags(ToggleAction::CheckBox);
-    //_commonOptionsHolder.getDualPCAColoringAction().setDefaultWidgetFlags(OptionsAction::ComboBox | OptionsAction::Selection);
-    //_commonOptionsHolder.getDualPCAColoringAction().initialize({ "Dataset1", "Dataset2" }, { "Dataset1", "Dataset2" });
     _commonOptionsHolder.getPcaDimensionForColoringAction().setDefaultWidgetFlags(OptionAction::ComboBox);
     _commonOptionsHolder.getCorrelationCalculationTypeAction().setDefaultWidgetFlags(OptionAction::ComboBox);
     _commonOptionsHolder.getCorrelationCalculationTypeAction().initialize({ "Absolute","NonAbsolute","Positive","Negative"}, "NonAbsolute");
     _dataset1OptionsHolder.getScatterplotViewSelectionAction().setDefaultWidgetFlags(OptionAction::ComboBox);
     _dataset1OptionsHolder.getLineplotViewSelectionAction().setDefaultWidgetFlags(OptionAction::ComboBox);
 
-    //_commonOptionsHolder.getNormalizationTypeAction().setDefaultWidgetFlags(OptionAction::ComboBox);
-    //_commonOptionsHolder.getNormalizationTypeAction().initialize({ "None", "ZScore", "MinMax", "Log2","MaxAbs","L2","L1","Mean","Softmax","Robust","UnitRange","Binarize","CPM","Log1p","CPM_Log1p","CPM_Log1p_ZScore"}, "ZScore");
 
-    //_commonOptionsHolder.getNormalizationTypeAction().setToolTip("Normalization Type Action");
 
     _commonOptionsHolder.getComputationTypeAction().setDefaultWidgetFlags(OptionAction::ComboBox);
     _commonOptionsHolder.getComputationTypeAction().initialize({ "Full PCA", "Partial PCA" }, "Full PCA");
@@ -259,8 +242,6 @@ SettingsAction::SettingsAction(GradientSurferPlugin& GradientSurferPlugin) :
     _commonOptionsHolder.getSliceSelection2Action().setDefaultWidgetFlags(OptionAction::ComboBox);
     _commonOptionsHolder.getSliceSelection2Action().setToolTip("Slice Selection Action");
     _commonOptionsHolder.getSliceSelection2Action().initialize({ "P1", "P2", "P3", "P4","P5", "P6", "P7", "P8","P9", "P10", "P11", "P12" }, "P6");
-    //_commonOptionsHolder.getComparatorDataset1SelectorAction().initialize({ "Human", "Marmoset", "Macaque" } , "Human");
-    //_commonOptionsHolder.getComparatorDataset2SelectorAction().initialize({ "Human", "Marmoset", "Macaque" }, "Marmoset");
     _commonOptionsHolder.getComparatorDataset2SelectorAction().setDefaultWidgetFlags(OptionAction::ComboBox);
     _commonOptionsHolder.getComparatorDataset2SelectorAction().setToolTip("Comparator Dataset 2 Selector Action");
     _commonOptionsHolder.getDefaultDatasetNamesAction().setDefaultWidgetFlags(StringAction::LineEdit);
@@ -278,8 +259,6 @@ SettingsAction::SettingsAction(GradientSurferPlugin& GradientSurferPlugin) :
     _customizationOptionsHolder.getColoringMapSelectionAction().getSettings1DAction().setVisible(false);
     _customizationOptionsHolder.getColoringMapSelectionAction().getSettings2DAction().setVisible(false);
 
-    //_commonOptionsHolder.getNormalizeCombinedDatasetsAction().setDefaultWidgetFlags(ToggleAction::CheckBox);
-    //_commonOptionsHolder.getNormalizeCombinedDatasetsAction().setChecked(true);
 
 
 
@@ -287,15 +266,11 @@ SettingsAction::SettingsAction(GradientSurferPlugin& GradientSurferPlugin) :
     _commonOptionsHolder.getShowAdvancedOptions().setDefaultWidgetFlags(ToggleAction::CheckBox);
 
     _customizationOptionsHolder.getHidePointSelectionOutlineAction().setDefaultWidgetFlags(ToggleAction::CheckBox);
-    //_commonOptionsHolder.getColorAllCellsWithExpressionAction().setDefaultWidgetFlags(ToggleAction::CheckBox);
 
     _commonOptionsHolder.getTableSearchBoxAction().setDefaultWidgetFlags(StringAction::LineEdit);
     _commonOptionsHolder.getTableSearchBoxAction().setIconText("Search Tables");
     _commonOptionsHolder.getTableSearchBoxAction().setText("Search Tables");
-    //_commonOptionsHolder.getTableSearchBoxAction().setClearable(true);
     //QCompleter* completer = new QCompleter(_tableView0Action->model(), this);
-    //completer->setCompletionColumn(0);
-    //_commonOptionsHolder.getTableSearchBoxAction().setCompleter(completer);
     _commonOptionsHolder.getTableSearchBoxAction().setIconByName("search");
     _commonOptionsHolder.getTableSearchBoxAction().setSearchMode(true);
 
@@ -477,10 +452,6 @@ inline SettingsAction::Dataset1OptionsHolder::Dataset1OptionsHolder(SettingsActi
     addAction(&_lineplotViewSelectionAction);
     addAction(&_embeddingDimensionXAction);
     addAction(&_embeddingDimensionYAction);
-    //addAction(&_scatterplotUpperColoringRangeAction);
-    //addAction(&_scatterplotLowerColoringRangeAction);
-    //addAction(&_lineplotUpperColoringRangeAction);
-    //addAction(&_lineplotLowerColoringRangeAction);
 
 
 
@@ -510,8 +481,6 @@ inline SettingsAction::Dataset2OptionsHolder::Dataset2OptionsHolder(SettingsActi
     addAction(&_scatterplotViewSelectionAction);
     addAction(&_embeddingDimensionXAction);
     addAction(&_embeddingDimensionYAction);
-    //addAction(&_scatterplotUpperColoringRangeAction);
-    //addAction(&_scatterplotLowerColoringRangeAction);
 
 
 
@@ -588,9 +557,7 @@ inline SettingsAction::CommonOptionsHolder::CommonOptionsHolder(SettingsAction& 
     setIcon(mv::util::StyledIcon("gear"));
     setPopupSizeHint(QSize(300, 0));
     setConfigurationFlag(WidgetAction::ConfigurationFlag::Default);
-    
-    //addAction(&_defaultDatasetNamesAction);
-    //addAction(&_defaultSliceNamesAction);
+
     addAction(&_showAdvancedOptions);
     addAction(&_comparatorDataset1SelectorAction);
     addAction(&_sliceSelection1Action);
@@ -605,32 +572,25 @@ inline SettingsAction::CommonOptionsHolder::CommonOptionsHolder(SettingsAction& 
 
     addAction(&_pcaDimensionForColoringAction);
     addAction(&_pcaColoringAction);
-    
+
     addAction(&_autoComputeAction);
     addAction(&_computationTypeAction);
     addAction(&_correlationCalculationTypeAction);
 
     addAction(&_tableSearchBoxAction);
-   
+
     addAction(&_selectionStorageTriggerUpdateAction);
     //addAction(
     //    &_selectionStorageAction,
     //    -1,
     //    [](mv::gui::WidgetAction*, QWidget* widget)
-    //    {
-    //        widget->setMaximumWidth(150);
-    //        widget->setSizePolicy(
-    //            QSizePolicy::Maximum,
-    //            QSizePolicy::Preferred
     //        );
-    //    }
     //);
     addAction(&_selectionStorageTriggerSelectAction);
 
     addAction(&_computePCAAction);
     addAction(&_computeAction);
 
-    //addAction(_statusBarActionWidget);
 
 }
 
@@ -704,14 +664,13 @@ void SettingsAction::fromVariantMap(const QVariantMap& variantMap)
     _commonOptionsHolder.getBottomNRowsAction().fromParentVariantMap(variantMap);
     _customizationOptionsHolder.getLowRangeColoringPercentileAction().fromParentVariantMap(variantMap);
     _customizationOptionsHolder.getHighRangeColoringPercentileAction().fromParentVariantMap(variantMap);
-   
+
     _dataset2OptionsHolder.getClusterDatasetAction().fromParentVariantMap(variantMap);
     _dataset2OptionsHolder.getPointDatasetAction().fromParentVariantMap(variantMap);
     _dataset2OptionsHolder.getEmbeddingDatasetAction().fromParentVariantMap(variantMap);
     _dataset2OptionsHolder.getScatterplotViewSelectionAction().fromParentVariantMap(variantMap);
     _dataset2OptionsHolder.getEmbeddingDimensionXAction().fromParentVariantMap(variantMap);
     _dataset2OptionsHolder.getEmbeddingDimensionYAction().fromParentVariantMap(variantMap);
-    //_commonOptionsHolder.getShowAdvancedOptions().fromParentVariantMap(variantMap);
 }
 
 QVariantMap SettingsAction::toVariantMap() const
@@ -727,13 +686,8 @@ QVariantMap SettingsAction::toVariantMap() const
     _dataset1OptionsHolder.getEmbeddingDimensionXAction().insertIntoVariantMap(variantMap);
     _dataset1OptionsHolder.getEmbeddingDimensionYAction().insertIntoVariantMap(variantMap);
 
-    //_commonOptionsHolder.getSliceSelectionAction().insertIntoVariantMap(variantMap);
-    //_commonOptionsHolder.getClusterValueSelectionAction().insertIntoVariantMap(variantMap);
     _commonOptionsHolder.getDefaultDatasetNamesAction().insertIntoVariantMap(variantMap);
     _commonOptionsHolder.getDefaultSliceNamesAction().insertIntoVariantMap(variantMap);
-    //_commonOptionsHolder.getClusterDatasetSelectionAction().insertIntoVariantMap(variantMap);
-    //_commonOptionsHolder.getComparatorDataset1SelectorAction().insertIntoVariantMap(variantMap);
-   // _commonOptionsHolder.getComparatorDataset2SelectorAction().insertIntoVariantMap(variantMap);
     _commonOptionsHolder.getSelectionStorageAction().insertIntoVariantMap(variantMap);
     _commonOptionsHolder.getCurrentSelectionStorageAction().insertIntoVariantMap(variantMap);
 
@@ -750,7 +704,6 @@ QVariantMap SettingsAction::toVariantMap() const
     _dataset2OptionsHolder.getEmbeddingDimensionXAction().insertIntoVariantMap(variantMap);
     _dataset2OptionsHolder.getEmbeddingDimensionYAction().insertIntoVariantMap(variantMap);
 
-    //_commonOptionsHolder.getShowAdvancedOptions().insertIntoVariantMap(variantMap);
 
 
     return variantMap;

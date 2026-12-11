@@ -17,7 +17,7 @@
 #include "Set.h"
 #include <AnalysisPlugin.h>
 #include <memory>
-#include <algorithm>    
+#include <algorithm>
 #include <QDebug>
 #include <QLabel>
 #include <QComboBox>
@@ -75,7 +75,7 @@ private:
     void setStatusMessage(const QString& status, const QString& message, const QString& color);
     void ManualCompute();
     bool hasValidPointDatasets() const;
-    
+
 
     // Helper functions for AutoCompute refactor
     bool validateAndRetrieveDatasets(
@@ -125,29 +125,20 @@ protected:
     mv::Dataset<Points>         _pcaSelectedEmbeddingDataset = nullptr;
     mv::Dataset<Points>         _embeddingDataset1 = nullptr;
     mv::Dataset<Points>         _embeddingDataset2 = nullptr;
-    //mv::Dataset<Points>         _selectedEmbeddingDataset = nullptr;
     mv::Dataset<Points>         _selectedGenePointDataset1 = nullptr;
     mv::Dataset<Points>         _selectedGenePointDataset2 = nullptr;
-    //mv::Dataset<Points>         _selectedEmbeddingPointDataset1 = nullptr;
-    //mv::Dataset<Points>         _selectedEmbeddingPointDataset2 = nullptr;
     std::vector<int>            _filteredSelectionIndices;
     mv::Dataset<Points>         _pcaCommonGenesDataset1 = nullptr;
     mv::Dataset<Points>         _pcaCommonGenesDataset2 = nullptr;
-    //mv::Dataset<Clusters>       _pcaClusterDatasetColoring1 = nullptr;
-    //mv::Dataset<Clusters>       _pcaClusterDatasetColoring2 = nullptr;
     mv::Dataset<Points>         _lineChartPointDataset1 = nullptr;
     mv::Dataset<Clusters>       _lineChartClusterColoringDataset1 = nullptr;
-    //mv::Dataset<Points>       _lineChartPointColoringDataset1 = nullptr;
     mv::Dataset<Clusters>       _scatterplotClusterColoringDataset1 = nullptr;
     mv::Dataset<Clusters>       _scatterplotClusterColoringDataset2 = nullptr;
     mv::Dataset<Points>       _scatterplotPointColoringDataset1 = nullptr;
     mv::Dataset<Points>       _scatterplotPointColoringDataset2 = nullptr;
     mv::Dataset<Points>         _scatterplotPointOpacityDataset1 = nullptr;
     mv::Dataset<Points>         _scatterplotPointOpacityDataset2 = nullptr;
-    //mv::Dataset<Points>         _normalizedFullDataset1 = nullptr;
-    //mv::Dataset<Points>         _normalizedFullDataset2 = nullptr;
     QString                    _currentNormalizationMethod = "";
-    //mv::Dataset<Points>       _lineChartColorPCAPointDataset1 = nullptr;
     mv::plugin::AnalysisPlugin* _pcaAnalysisCommonGenesDataset1Plugin = nullptr;
     mv::plugin::AnalysisPlugin* _pcaAnalysisCommonGenesDataset2Plugin = nullptr;
     SelectedPCData              _selectedPCData1;
@@ -190,8 +181,6 @@ protected:
     bool _selectionBlocker = false;
     int  _selectionDataset = -1;
     bool _selectionModeEnable= false;
-    //QMetaObject::Connection _mainSelectionChangedConnection;
-    //QMetaObject::Connection _pixelSelectionStartedConnection;
     QMetaObject::Connection _embeddingDataset1Connection;
     QMetaObject::Connection _embeddingDataset2Connection;
     QString _selectedClusterDataset1Name = "";

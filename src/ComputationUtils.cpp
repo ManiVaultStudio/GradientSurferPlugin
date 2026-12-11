@@ -205,7 +205,6 @@ FunctionTimer::FunctionTimer(const QString& functionName)
 
 FunctionTimer::~FunctionTimer()
 {
-    //std::cout<< _functionName.toStdString()<< ":"<< QString::number(_timer.elapsed() / 1000.0, 'f', 3).toStdString() << "sec"<<"\n";
 }
 
 std::vector<std::seed_seq::result_type> filterSelectionIndicesByClusters(
@@ -388,10 +387,6 @@ bool extractCurrentSelectionString(
         filtIndxs.push_back(
             static_cast<std::seed_seq::result_type>(value));
     }
-    //const auto messageTitle = QStringLiteral("Gradient Surfer Info");
-    //const auto messageText = QStringLiteral("Selection applied");
-    //std::int32_t messageTimeout = 2000; // 2 seconds
-    //mv::help().addNotification(messageTitle, messageText, StyledIcon("info"));
     return true;
 }
 
@@ -417,10 +412,6 @@ QString createCurrentSelectionString(
 
         selectionString += QString::number(filtIndxs[i]);
     }
-    //const auto messageTitle = QStringLiteral("Gradient Surfer Info");
-//const auto messageText = QStringLiteral("Selection stored");
-//std::int32_t messageTimeout = 2000; // 2 seconds
-//mv::help().addNotification(messageTitle, messageText, StyledIcon("info"));
     return selectionString;
 }
 // natural (alphanumeric) comparator: non-digit segments compare case-insensitively,
@@ -493,7 +484,6 @@ void lineplotModeChange(QString linePlotName, QString positionDatasetID, QString
     {
         if (linePlotName.isEmpty() || positionDatasetID.isEmpty() || xPositionString.isEmpty() || yPositionString.isEmpty())
         {
-            //qWarning() << "LinePlot name or position dataset ID is empty";
             bool pluginfound = false;
             for (auto plugin : mv::plugins().getPluginsByFactory(lineplotViewFactory))
             {
@@ -529,7 +519,7 @@ void lineplotModeChange(QString linePlotName, QString positionDatasetID, QString
             bool pluginfound = false;
             for (auto plugin : mv::plugins().getPluginsByFactory(lineplotViewFactory))
             {
-                
+
                 if (plugin->getGuiName() == linePlotName)
                 {
                     pluginfound = true;
@@ -686,7 +676,7 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
     mv::gui::DatasetPickerAction* colorDatasetPickerValueAction;
     mv::gui::DatasetPickerAction* pointDatasetPickerValueAction;
     if ( positionDatasetID == "" || scatterplotName =="") {
-        qWarning() << "Invalid parameters for scatterplot mode change:" 
+        qWarning() << "Invalid parameters for scatterplot mode change:"
                    << ", positionDatasetID:" << positionDatasetID
                    << ", scatterplotName:" << scatterplotName;
         return;
@@ -703,7 +693,6 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
                     pointDatasetPickerValueAction = findActionByPath<DatasetPickerAction>(plugin, "Settings/Datasets/Position");
                     if (pointDatasetPickerValueAction)
                     {
-                        //if (!pointDatasetPickerValueAction->getCurrentDataset().isValid())
                         {
                             auto embeddingDataset = mv::data().getDataset(positionDatasetID);
                             if (embeddingDataset.isValid())
@@ -724,7 +713,7 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
                                     if (clusterDataset.isValid())
                                     {
                                         auto options = colorDatasetPickerValueAction->getDatasets();
-                                   
+
                                         if (options.size() > 0)
                                         {
                                             try {
@@ -762,17 +751,15 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
 
                                     if (clusterDataset.isValid())
                                     {
-                                        //auto options = colorDatasetPickerValueAction->getDatasets();
                                         auto options = colorDatasetPickerAltValueAction->getOptions();
                                         if (options.size() > 0)
                                         {
                                             try {
-                                                //colorDatasetPickerValueAction->setCurrentDataset(clusterDataset);
                                                 if (colordatasetName!="")
                                                 {
                                                     colorDatasetPickerAltValueAction->setCurrentText(colordatasetName);
                                                 }
-                                                
+
                                             }
                                             catch (const std::exception& e)
                                             {
@@ -793,22 +780,7 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
                     {
                         qCritical() << "Position dataset action not found in plugin:" << plugin->getGuiName();
                     }
-                    /*auto freezeSelectionValueAction = findActionByPath<ToggleAction>(plugin, "Settings/Selection/Freeze selection");
-                    if (freezeSelectionValueAction)
-                    {
-                        if (disableSelection)
-                        {
-                            freezeSelectionValueAction->setChecked(true);
-                        }
-                        else {
-                            freezeSelectionValueAction->setChecked(false);
-                        }
 
-                    }
-                    else
-                    {
-                        qCritical() << "Freeze selection action not found in plugin:" << plugin->getGuiName();
-                    }*/
                     if (dimensionForColoring != "")
                     {
                         auto geneSelectionValueAction = findActionByPath<DimensionPickerAction>(plugin, "Settings/Coloring/Dimension");
@@ -820,16 +792,16 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
                     {
                         auto opacityDatasetPickerValueAction = findActionByPath<DatasetPickerAction>(plugin, "Settings/Plot/Point/Point opacity/Source dataset");
                         auto   opacityPickerValueAction = findActionByPath<OptionAction>(plugin, "Settings/Plot/Point/Point opacity/Point opacity source/Source");
-                        
+
                         auto pointOpacityValueAction = findActionByPath<DecimalAction>(plugin, "Settings/Plot/Point/Point opacity/Point opacity");
                         auto pointOpacityOffsetAction = findActionByPath<DecimalAction>(plugin, "Settings/Plot/Point/Point opacity/Point opacity source/Offset");
-                        
+
                         if (opacityDatasetPickerValueAction || opacityPickerValueAction)
 
                         {
                             if (opacityDatasetID == "Constant")
                             {
-                                
+
                                 if (opacityPickerValueAction)
                                 {
                                     opacityPickerValueAction->setCurrentText("Constant");
@@ -866,13 +838,8 @@ void scatterplotModeChange(QString scatterplotName, QString positionDatasetID, Q
                                                 pointOpacityOffsetAction->setValue(60.0);
                                             }
                                         }
-                                        
-                                        //opacityDatasetPickerValueAction->setCurrentDataset("");
-                                        
-                                        //if (opacityPickerValueAction)
-                                        //{
-                                            //opacityPickerValueAction->setCurrentText(opacityDataset->getGuiName());
-                                        //}
+
+
 
                                     }
 
@@ -935,7 +902,7 @@ void setupTableModelAndSelection(
     {
         totalRowCount = static_cast<int>(_allGeneNamesAcrossDatasets.size());
     }
-    
+
     QStandardItemModel* model = new QStandardItemModel(totalRowCount, 3, tableViewMain);
     model->setHorizontalHeaderLabels(QStringList() << "Gene" << "Correlation" << "Rank");
 
@@ -944,12 +911,7 @@ void setupTableModelAndSelection(
         if (std::isnan(entry.correlationValue) || std::isinf(entry.correlationValue) || entry.correlationValue > 1e10f) {
             entry.correlationValue = 0.0f;
         }
-        /*else if (entry.correlationValue < -1.0f) {
-            entry.correlationValue = -1.0f;
-        }
-        else if (entry.correlationValue > 1.0f) {
-            entry.correlationValue = 1.0f;
-        }*/
+
     }
 
     float minCorr = std::numeric_limits<float>::max();
@@ -1114,7 +1076,7 @@ void makeSelection(QString value, QTableView* tableView)
         }
     }
 }
-QString getOrDefaultDatasetName(const QString& name, int fallbackIndex) 
+QString getOrDefaultDatasetName(const QString& name, int fallbackIndex)
 {
     return name.isEmpty() ? QString("Dataset %1").arg(fallbackIndex) : name;
 }
@@ -1301,7 +1263,7 @@ void resetupCorrelationTable(std::vector<CorrelationGeneCoords>& geneCorrValues,
             return;
         }
     }
-    
+
     for (auto& gene : geneCorrValues) {
 
         bool isWithinRange = false;
@@ -1313,7 +1275,7 @@ void resetupCorrelationTable(std::vector<CorrelationGeneCoords>& geneCorrValues,
                     isWithinRange = true;
                     _commonSelectedGenesAcrossDatasetsInTables.push_back(gene.geneName);
                 }
-            
+
         }
         else {
             isWithinRange = _commonSelectedGenesAcrossDatasetsInTables.contains(gene.geneName);
@@ -1335,7 +1297,6 @@ bool computeCorrelationGeneCoords(const std::vector<int>& cellIndices, const mv:
     const auto numCells = cellIndices.size();
     const auto numCoords = coords.size();
 
-    //assert(numCells == numCoords);
     if (numCells != numCoords) {
         qCritical() << "Number of cell indices does not match number of coordinates:"
             << numCells << numCoords;
@@ -1597,7 +1558,7 @@ void setScatterplotDimensions(mv::plugin::Plugin* plugin, const QString& xName, 
     auto embeddingXVal = findActionByPath<OptionAction>(plugin, "Settings/Position/X/Select dimension");
     auto embeddingYVal = findActionByPath<OptionAction>(plugin, "Settings/Position/Y/Select dimension");
     if (embeddingXVal && embeddingYVal) {
-        if (embeddingXVal->getCurrentIndex() != -1){ 
+        if (embeddingXVal->getCurrentIndex() != -1){
             embeddingXVal->setCurrentText("");
         }
         if (embeddingYVal->getCurrentIndex() != -1) {
@@ -1863,11 +1824,11 @@ QString getContrastingTextColor(const QString& bgColor) {
 }
 
 QString statusToIconName(const QString& status) {
-    if (status == "C") return "circle-check"; 
+    if (status == "C") return "circle-check";
     if (status == "M") return "circle-exclamation";
-    if (status == "E") return "circle-xmark";      
-    if (status == "R") return "spinner";          
-    return "circle-question";                      
+    if (status == "E") return "circle-xmark";
+    if (status == "R") return "spinner";
+    return "circle-question";
 }
 
 std::vector<float> rotateAxis(const std::vector<float>& xyCoordinates, float degreeValue) {
@@ -2068,9 +2029,9 @@ void createLineChartClusterColors(QString coloringDataset, QString colorMapValue
     QVector<Cluster> newClusters;
 
     std::map<float, std::vector<std::seed_seq::result_type>> valueToIndices;
-    
+
     ColormapTypeValue colormap = getColorMapFromString(colorMapValue);
-    
+
     std::vector<QString> getdimensionValues = pointValuesDatasetFull->getDimensionNames();
 
     int dimensionIndex = findDimensionIndexWithFallback(getdimensionValues, dimensionVal);
@@ -2157,7 +2118,7 @@ void createClusterLineChartClusterColors(QString coloringChangeDataset, QString 
 
         }
         mv::events().notifyDatasetDataChanged(coloringChangeDatasetFull);
-    
+
 }
 
 void createScatterplotClusterColors(QString coloringDataset, QString colorMapValue, std::vector<int>& selectedIndices, QString pointValuesDataset, int numOfTotalPoints, QString dimensionVal, float minValue, float maxValue)
@@ -2191,7 +2152,7 @@ void createScatterplotClusterColors(QString coloringDataset, QString colorMapVal
             notSelectedIndices.push_back(i);
         }
     }
-    QColor contrastiveColor("#D3D3D3"); 
+    QColor contrastiveColor("#D3D3D3");
     contrastiveColor.setAlpha(255); //0 to 255
     QVector<Cluster> newClusters;
     newClusters.reserve(selectedIndices.size() + 1);
@@ -2225,7 +2186,6 @@ void createScatterplotClusterColors(QString coloringDataset, QString colorMapVal
     for (const auto& [value, indices] : valueToIndices) {
         QColor color = getColorFromColormap(value, colormap, minValue, maxValue);
         Cluster cluster;
-        //cluster.setName(QString("Cluster %1").arg(clusterIdx++));
         cluster.setName(QString::number(value, 'g', 6));
         cluster.setColor(color);
         cluster.setIndices(indices);
@@ -2534,7 +2494,7 @@ void rangeChangeLinePlot(QString linePlotName, float minValue, float maxValue)
                         minValAction->setValue(0);
                         maxValAction->setValue(0);
                     }
-                       
+
                 }
             }
             if (!pluginfound)
@@ -2558,7 +2518,7 @@ void rangeChangeScatterPlot(QString scatterplotName, float minValue, float maxVa
             << ", scatterplotName:" << scatterplotName;
         return;
     }
-    
+
         if (scatterplotViewFactory)
         {
             bool pluginfound = false;
@@ -2630,6 +2590,5 @@ void updateCommonGeneNames(const QStringList& datasetIDs)
         }
         _allGeneNamesAcrossDatasets.append(it.key());
     }
-    //qInfo () << "Common genes across datasets:" << _commonGenesAcrossDatasets.size() << ", All genes across datasets:" << _allGeneNamesAcrossDatasets.size();
 }
 

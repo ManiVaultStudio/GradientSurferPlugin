@@ -57,14 +57,13 @@ void Experiments::setupExperimentActions()
     expOpts.getRotationDegreeAction().setNumberOfDecimals(2);
 
     expOpts.getApplyRotationAction().setToolTip("Apply Rotation");
-    //expOpts.getApplyRotationAction().setDefaultWidgetFlags(TriggerAction::Trigger);
 
     expOpts.getLoadCoordinatesAction().setToolTip("Load Coordinates");
     expOpts.getLoadCoordinatesAction().setDefaultWidgetFlags(TriggerAction::IconText);
     expOpts.getLoadCoordinatesAction().setIconByName("document-open");
     expOpts.getLoadCoordinatesAction().setIconText("Load Coordinates");
     expOpts.getLoadCoordinatesAction().setText("Load Coordinates");
-    
+
     expOpts.getAutoComputationAction().setToolTip("Auto Compute");
     expOpts.getAutoComputationAction().setDefaultWidgetFlags(ToggleAction::CheckBox);
     expOpts.getAutoComputationAction().setChecked(true);
@@ -580,7 +579,7 @@ void Experiments::applyRotation()
         XYCoordinates.resize(numofPoints * numOfDims);
         std::vector<int> dimIndices = { 0, 1 };
         std::vector<int> pointIndices(numofPoints);
-        std::iota(pointIndices.begin(), pointIndices.end(), 0); 
+        std::iota(pointIndices.begin(), pointIndices.end(), 0);
         gradient_surfer::streaming::copyDataForDimensions(dataset,
             XYCoordinates,
             dimIndices,
