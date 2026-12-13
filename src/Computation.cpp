@@ -1,5 +1,5 @@
 #include "Computation.h"
-#include "StreamedPointData.h"
+#include "RawPointSelection.h"
 
 
 #include <iostream>

@@ -1,5 +1,5 @@
 #include "ComputationUtils.h"
-#include "StreamedPointData.h"
+#include "RawPointSelection.h"
 
 #include "ColorUtils.h"
 
