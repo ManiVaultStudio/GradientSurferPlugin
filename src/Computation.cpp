@@ -2585,8 +2585,8 @@ void Computation::processAfterPCAComplete()
             std::vector<int> geneIDVector1{ geneId1 };
             std::vector<int> geneIDVector2{ geneId2 };
 
-            gradient_surfer::streaming::copyDataForDimensions(pointDataset1, genePointVector1, geneIDVector1, _selectedClusterIndices1);
-            gradient_surfer::streaming::copyDataForDimensions(pointDataset2, genePointVector2, geneIDVector2, _selectedClusterIndices2);
+            gradient_surfer::streaming::copyRawRowsForDimensions(pointDataset1, genePointVector1, geneIDVector1, _selectedClusterIndices1);
+            gradient_surfer::streaming::copyRawRowsForDimensions(pointDataset2, genePointVector2, geneIDVector2, _selectedClusterIndices2);
 
             for (int j = 0; j < nComps; ++j) {
                 float loadingVal = loadings[j];
@@ -2923,7 +2923,7 @@ bool Computation::populateEmbeddingCoordinates(int xEmbeddingIndex, int yEmbeddi
     int embeddingIndices[2] = { xEmbeddingIndex, yEmbeddingIndex };
     if (_selectionDataset == 1)
     {
-        gradient_surfer::streaming::copyDataForDimensions(_embeddingDataset1,
+        gradient_surfer::streaming::copyRawRowsForDimensions(_embeddingDataset1,
             XYCoordinates,
             std::vector<int>(embeddingIndices, embeddingIndices + 2),
             _filteredSelectionIndices
@@ -2931,7 +2931,7 @@ bool Computation::populateEmbeddingCoordinates(int xEmbeddingIndex, int yEmbeddi
     }
     else if (_selectionDataset == 2)
     {
-        gradient_surfer::streaming::copyDataForDimensions(_embeddingDataset2,
+        gradient_surfer::streaming::copyRawRowsForDimensions(_embeddingDataset2,
             XYCoordinates,
             std::vector<int>(embeddingIndices, embeddingIndices + 2),
             _filteredSelectionIndices
@@ -2972,7 +2972,7 @@ bool Computation::populateAndUpdateDatasets(mv::Dataset<Points>& fullNormalizedP
     std::vector<float> cellbygenematrix(numCells * numGenes);
 
     try {
-        gradient_surfer::streaming::copyDataForDimensions(fullNormalizedPointDataset, cellbygenematrix, columnIndices, _filteredSelectionIndices);
+        gradient_surfer::streaming::copyRawRowsForDimensions(fullNormalizedPointDataset, cellbygenematrix, columnIndices, _filteredSelectionIndices);
     }
     catch (const std::exception& ex) {
         qWarning() << "Exception in copyDataForDimensions:" << ex.what();
@@ -3176,11 +3176,11 @@ bool Computation::setupAndTriggerPCA()
 
             if (_selectionDataset == 1)
             {
-                gradient_surfer::streaming::copyDataForDimensions(pointDataset1, cellByGeneMatrix0, geneDataset0, cellIndices0);
+                gradient_surfer::streaming::copyRawRowsForDimensions(pointDataset1, cellByGeneMatrix0, geneDataset0, cellIndices0);
             }
             else if (_selectionDataset == 2)
             {
-                gradient_surfer::streaming::copyDataForDimensions(pointDataset2, cellByGeneMatrix0, geneDataset0, cellIndices0);
+                gradient_surfer::streaming::copyRawRowsForDimensions(pointDataset2, cellByGeneMatrix0, geneDataset0, cellIndices0);
             }
             else
             {
@@ -3212,8 +3212,8 @@ bool Computation::setupAndTriggerPCA()
     }
 
     try {
-        gradient_surfer::streaming::copyDataForDimensions(pointDataset2, cellByGeneMatrix2, geneDataset2, _selectedClusterIndices2);
-        gradient_surfer::streaming::copyDataForDimensions(pointDataset1, cellByGeneMatrix1, geneDataset1, _selectedClusterIndices1);
+        gradient_surfer::streaming::copyRawRowsForDimensions(pointDataset2, cellByGeneMatrix2, geneDataset2, _selectedClusterIndices2);
+        gradient_surfer::streaming::copyRawRowsForDimensions(pointDataset1, cellByGeneMatrix1, geneDataset1, _selectedClusterIndices1);
     }
     catch (const std::exception& ex) {
         qWarning() << "Exception in copyDataForDimensions:" << ex.what();
@@ -3257,7 +3257,7 @@ bool Computation::setupAndTriggerPCA()
             if (pointDataset1.isValid()) {
 
                 try {
-                    gradient_surfer::streaming::copyDataForDimensions(pointDataset1,
+                    gradient_surfer::streaming::copyRawRowsForDimensions(pointDataset1,
                         expDataSelectedCellGene, _geneOfInterestIndices0, _filteredSelectionIndices);
                 }
                 catch (const std::exception& ex) {
@@ -3272,7 +3272,7 @@ bool Computation::setupAndTriggerPCA()
             if (pointDataset1.isValid()) {
 
                 try {
-                    gradient_surfer::streaming::copyDataForDimensions(pointDataset2,
+                    gradient_surfer::streaming::copyRawRowsForDimensions(pointDataset2,
                         expDataSelectedCellGene, _geneOfInterestIndices0, _filteredSelectionIndices);
                 }
                 catch (const std::exception& ex) {

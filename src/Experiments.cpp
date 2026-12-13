@@ -420,7 +420,7 @@ void Experiments::storeCoordinates()
         std::iota(dimIndices.begin(), dimIndices.end(), 0);
         std::vector<int> pointIndices(numofPoints);
         std::iota(pointIndices.begin(), pointIndices.end(), 0);
-        gradient_surfer::streaming::copyDataForDimensions(dataset,
+        gradient_surfer::streaming::copyRawRowsForDimensions(dataset,
             coordinates,
             dimIndices,
             pointIndices
@@ -580,7 +580,7 @@ void Experiments::applyRotation()
         std::vector<int> dimIndices = { 0, 1 };
         std::vector<int> pointIndices(numofPoints);
         std::iota(pointIndices.begin(), pointIndices.end(), 0);
-        gradient_surfer::streaming::copyDataForDimensions(dataset,
+        gradient_surfer::streaming::copyRawRowsForDimensions(dataset,
             XYCoordinates,
             dimIndices,
             pointIndices
@@ -642,7 +642,7 @@ void Experiments::applyFlip()
         std::vector<int> dimIndices = { 0, 1 };
         std::vector<int> pointIndices(numofPoints);
         std::iota(pointIndices.begin(), pointIndices.end(), 0);
-        gradient_surfer::streaming::copyDataForDimensions(dataset,
+        gradient_surfer::streaming::copyRawRowsForDimensions(dataset,
             XYCoordinates,
             dimIndices,
             pointIndices

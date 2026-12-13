@@ -1421,7 +1421,7 @@ bool computeCorrelationGenePC(const mv::Dataset<Points>& fullDataset, const std:
         std::vector<float> geneVals(numCellsFilt);
 
         std::vector<int> geneIndex = { geneIdx };
-        gradient_surfer::streaming::copyDataForDimensions(fullDataset, geneVals, geneIndex, allClusterFilteredIndices);
+        gradient_surfer::streaming::copyRawRowsForDimensions(fullDataset, geneVals, geneIndex, allClusterFilteredIndices);
         float sumGene = 0.0f;
         for (float v : geneVals) sumGene += v;
         float meanGene = sumGene / numCellsFilt;
@@ -2058,7 +2058,7 @@ void createLineChartClusterColors(QString coloringDataset, QString colorMapValue
         std::vector<int> dimensionIndxContainer = { dimensionIndex };
         geneExpValues.resize(selectedIndices.size());
         newClusters.reserve(selectedIndices.size());
-        gradient_surfer::streaming::copyDataForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
+        gradient_surfer::streaming::copyRawRowsForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
     }
 
     for (size_t i = 0; i < geneExpValues.size(); ++i) {
@@ -2178,7 +2178,7 @@ void createScatterplotClusterColors(QString coloringDataset, QString colorMapVal
 
     std::vector<int> dimensionIndxContainer = { dimensionIndex };
     std::vector<float> geneExpValues(selectedIndices.size() * dimensionIndxContainer.size());
-    gradient_surfer::streaming::copyDataForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
+    gradient_surfer::streaming::copyRawRowsForDimensions(pointValuesDatasetFull, geneExpValues, dimensionIndxContainer, selectedIndices);
 
     // Group indices by unique PCA value
     std::map<float, std::vector<std::seed_seq::result_type>> valueToIndices;
@@ -2317,7 +2317,7 @@ std::pair<float, float> createScatterplotPointColors(QString coloringDataset, QS
             return { 0.0f, 0.0f };
         }
         std::vector<int> dimIdx = { dimensionIndex };
-        gradient_surfer::streaming::copyDataForDimensions(pointValuesDatasetFull, geneExpValues, dimIdx, selectedIndices);
+        gradient_surfer::streaming::copyRawRowsForDimensions(pointValuesDatasetFull, geneExpValues, dimIdx, selectedIndices);
     }
 
     if (geneExpValues.size() != selectedIndices.size()) {
