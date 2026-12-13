@@ -1509,7 +1509,7 @@ std::pair<float, float> findDatasetLimits(QString datasetID)
         std::vector<std::pair<float, float>> partialLimits(
             workerCount,
             { std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest() });
-        std::vector<std::jthread> workers;
+        std::vector<std::thread> workers;
         workers.reserve(workerCount - 1);
 
         const auto reduceRange = [&values, &partialLimits](const std::size_t worker,
@@ -1524,10 +1524,16 @@ std::pair<float, float> findDatasetLimits(QString datasetID)
                 }
             };
 
-        for (std::size_t worker = 1; worker < workerCount; ++worker) {
-            const auto first = values.size() * worker / workerCount;
-            const auto last = values.size() * (worker + 1) / workerCount;
-            workers.emplace_back(reduceRange, worker, first, last);
+        try {
+            for (std::size_t worker = 1; worker < workerCount; ++worker) {
+                const auto first = values.size() * worker / workerCount;
+                const auto last = values.size() * (worker + 1) / workerCount;
+                workers.emplace_back(reduceRange, worker, first, last);
+            }
+        } catch (...) {
+            for (auto& worker : workers)
+                worker.join();
+            throw;
         }
         reduceRange(0, 0, values.size() / workerCount);
         for (auto& worker : workers)
