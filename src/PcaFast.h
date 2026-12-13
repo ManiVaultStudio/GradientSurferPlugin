@@ -161,7 +161,7 @@ private:
     }
 
     Eigen::MatrixXf computePcaSvd(const Eigen::MatrixXf& centered_data, int n_components) {
-        Eigen::BDCSVD<Eigen::MatrixXf> svd(centered_data, Eigen::ComputeThinV);
+        Eigen::BDCSVD<Eigen::MatrixXf, Eigen::ComputeThinV> svd(centered_data);
 
         if (svd.info() != Eigen::Success) {
             throw std::runtime_error("SVD computation failed");
